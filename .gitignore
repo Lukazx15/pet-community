@@ -1,0 +1,16 @@
+# ไม่เอาโฟลเดอร์ไลบรารีของ Node.js
+node_modules/
+
+# ไม่เอาไฟล์ผลลัพธ์จากการรันเทสต์ (Playwright/Jest)
+test-results/
+playwright-report/
+playwright/.cache/
+coverage/
+e2e-tests/playwright-report/
+
+# เผื่ออนาคตมีการแยกไฟล์เก็บรหัสผ่าน
+.env
+
+# ไฟล์ขยะของระบบปฏิบัติการ
+.DS_Store
+Thumbs.db

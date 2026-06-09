@@ -1,0 +1,25 @@
+{
+  "name": "pet-community",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lukazx15/pet-community.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Lukazx15/pet-community/issues"
+  },
+  "homepage": "https://github.com/Lukazx15/pet-community#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "jest": "^30.4.2"
+  }
+}
