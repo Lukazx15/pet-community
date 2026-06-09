@@ -1,13 +1,10 @@
-/* ==========================================================================
-   1. VARIABLES & RESET STYLES
-   ========================================================================== */
 :root {
-    --primary-color: #F4A261;    /* สีส้มอบอุ่น */
-    --secondary-color: #E76F51;  /* สีส้มอิฐเข้ม */
-    --bg-color: #FFF8F0;         /* สีพื้นหลังครีม */
-    --card-bg: #FFFFFF;          /* สีพื้นหลังการ์ด */
-    --text-color: #2A2A2A;       /* สีตัวอักษรหลัก */
-    --text-muted: #666666;       /* สีตัวอักษรจาง */
+    --primary-color: #F4A261;
+    --secondary-color: #E76F51;
+    --bg-color: #FFF8F0;
+    --card-bg: #FFFFFF;
+    --text-color: #2A2A2A;
+    --text-muted: #666666;
 }
 
 * {
@@ -25,9 +22,9 @@ body {
 }
 
 .container {
-    max-width: 100%;
+    max-width: 100%; /* ขยายเต็มหน้าจอ */
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 30px;
 }
 
 header {
@@ -41,16 +38,11 @@ header p {
     margin-top: 5px;
 }
 
-/* ==========================================================================
-   2. SPA NAVIGATION (NAVBAR)
-   ========================================================================== */
-.spa-view {
-    display: none; /* ซ่อนหน้าจอไว้เป็นค่าเริ่มต้น */
-}
-
-.spa-view.active {
-    display: block; /* แสดงเฉพาะหน้าจอที่ถูกเลือก */
-}
+/* =========================================
+   SPA NAVIGATION (NAVBAR)
+========================================= */
+.spa-view { display: none; }
+.spa-view.active { display: block; }
 
 .navbar {
     background-color: var(--card-bg);
@@ -72,10 +64,7 @@ header p {
     color: var(--secondary-color);
 }
 
-.nav-links {
-    display: flex;
-    gap: 15px;
-}
+.nav-links { display: flex; gap: 15px; }
 
 .nav-item {
     text-decoration: none;
@@ -92,12 +81,12 @@ header p {
     color: var(--secondary-color);
 }
 
-/* ==========================================================================
-   3. SIDEBAR LAYOUT & CONTROLS (หน้าจอหลัก)
-   ========================================================================== */
+/* =========================================
+   SIDEBAR LAYOUT & CONTROLS
+========================================= */
 .data-layout {
     display: grid;
-    grid-template-columns: 280px 1fr; /* ฝั่งซ้ายเมนู 280px ฝั่งขวาแสดงการ์ดเนื้อหา */
+    grid-template-columns: 280px 1fr;
     gap: 30px;
     align-items: start;
 }
@@ -107,14 +96,11 @@ header p {
     padding: 25px;
     border-radius: 15px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-    position: sticky; /* ล็อกเมนูให้เลื่อนตามหน้าจอคอมพิวเตอร์ */
+    position: sticky;
     top: 100px; 
 }
 
-.control-group {
-    margin-bottom: 25px;
-}
-
+.control-group { margin-bottom: 25px; }
 .control-group label {
     display: block;
     font-weight: 500;
@@ -132,20 +118,17 @@ header p {
     transition: border-color 0.3s ease;
 }
 
-.sidebar input:focus {
-    border-color: var(--primary-color);
-}
+.sidebar input:focus { border-color: var(--primary-color); }
 
-/* จัดเรียงปุ่มตัวกรองภายในแถบข้าง */
 .filter-buttons {
     display: flex;
-    flex-direction: column; /* เรียงลงมาเป็นแนวตั้ง */
+    flex-direction: column;
     gap: 8px;
 }
 
 .filter-btn {
-    width: 100%; /* ขยายเต็มความกว้างแถบข้าง */
-    text-align: left; /* จัดตัวอักษรชิดซ้าย */
+    width: 100%;
+    text-align: left;
     padding: 12px 15px;
     border-radius: 10px;
     border: 1px solid #f0f0f0;
@@ -156,27 +139,18 @@ header p {
     transition: all 0.2s ease;
 }
 
-.filter-btn:hover {
-    background: #fff5ee;
-}
-
+.filter-btn:hover { background: #fff5ee; }
 .filter-btn.active {
     background: var(--primary-color);
     color: white;
     border-color: var(--primary-color);
 }
 
-/* ==========================================================================
-   4. DATA DISPLAY (PET CARDS GRID)
-   ========================================================================== */
-.data-section h2 {
-    margin-bottom: 25px;
-    color: var(--secondary-color);
-}
-
+/* =========================================
+   DATA DISPLAY (PET CARDS)
+========================================= */
 .pet-grid {
     display: grid;
-    /* ยัดจำนวนการ์ดลงในแถวอัตโนมัติตามขนาดจอ (ขั้นต่ำ 260px ต่อใบ) ทำให้ได้แถวละ 3-4 ใบ */
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 20px;
 }
@@ -190,9 +164,7 @@ header p {
     transition: transform 0.2s ease;
 }
 
-.pet-card:hover {
-    transform: translateY(-3px); /* บัคเอฟเฟกต์ยกตัวขึ้นนิดหน่อยเมื่อเมาส์ชี้ */
-}
+.pet-card:hover { transform: translateY(-3px); }
 
 .pet-image-container {
     width: 100%;
@@ -206,7 +178,7 @@ header p {
 .pet-image-container img {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* ครอบตัดสัดส่วนรูปอัจฉริยะไม่ให้รูปเบี้ยว */
+    object-fit: cover;
 }
 
 .pet-card h3 {
@@ -221,19 +193,17 @@ header p {
     color: var(--text-muted);
 }
 
-.pet-card strong {
-    color: var(--text-color);
-}
+.pet-card strong { color: var(--text-color); }
 
-/* ==========================================================================
-   5. REGISTER FORM STYLES
-   ========================================================================== */
+/* =========================================
+   REGISTER FORM
+========================================= */
 .form-section {
     background-color: var(--card-bg);
     padding: 30px;
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-    max-width: 600px; /* กำหนดให้หน้าฟอร์มกรอกข้อมูลไม่กว้างเกินไปเพื่อความสวยงาม */
+    max-width: 600px;
     margin: 0 auto 40px auto;
 }
 
@@ -243,18 +213,17 @@ header p {
     text-align: center;
 }
 
-.input-group {
-    margin-bottom: 20px;
-}
-
+.input-group { margin-bottom: 20px; }
 .input-group label {
     display: block;
     margin-bottom: 8px;
     font-weight: 500;
 }
 
+/* รวบรวมสไตล์ฟอร์ม รองรับ textarea ด้วย */
 .input-group input,
-.input-group select {
+.input-group select,
+.input-group textarea {
     width: 100%;
     padding: 12px;
     border: 1px solid #ddd;
@@ -262,11 +231,17 @@ header p {
     font-size: 16px;
     outline: none;
     transition: border-color 0.3s ease;
+    font-family: inherit;
 }
 
 .input-group input:focus,
-.input-group select:focus {
+.input-group select:focus,
+.input-group textarea:focus {
     border-color: var(--primary-color);
+}
+
+.input-group textarea {
+    resize: vertical; /* ให้ผู้ใช้ลากขยายได้เฉพาะแนวตั้ง */
 }
 
 button[type="submit"] {
@@ -287,14 +262,12 @@ button[type="submit"]:hover {
     background-color: var(--secondary-color);
 }
 
-/* ==========================================================================
-   6. RESPONSIVE DESIGN (MOBILE & TABLET OPTIMIZATION)
-   ========================================================================== */
-
-/* สำหรับ Tablet และหน้าจอกลาง (ต่ำกว่า 900px): เปลี่ยนแถบข้างกลับมาอยู่ด้านบน */
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
 @media (max-width: 900px) {
     .data-layout {
-        grid-template-columns: 1fr; /* ขยายเต็มความกว้าง */
+        grid-template-columns: 1fr;
         gap: 20px;
     }
     .sidebar {
@@ -303,15 +276,12 @@ button[type="submit"]:hover {
         padding: 20px;
     }
     .filter-buttons {
-        flex-direction: row; /* เรียงปุ่มตัวกรองเป็นแนวนอนแทน */
+        flex-direction: row;
         flex-wrap: wrap;
     }
-    .filter-btn {
-        width: auto; /* ปลดล็อกไม่ให้กว้างเต็มจอ */
-    }
+    .filter-btn { width: auto; }
 }
 
-/* สำหรับสมาร์ตโฟนขนาดเล็ก (ต่ำกว่า 600px): จัดระเบียบเมนู Navbar */
 @media (max-width: 600px) {
     .navbar {
         flex-direction: column;
@@ -326,7 +296,5 @@ button[type="submit"]:hover {
         padding: 6px 14px;
         font-size: 14px;
     }
-    body {
-        padding: 10px 0; /* ลด padding เพื่อประหยัดพื้นที่จอมือถือ */
-    }
+    body { padding: 10px 0; }
 }

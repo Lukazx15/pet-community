@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ระบบข้อมูลสัตว์เลี้ยงในชุมชน</title>
-    <link href="https://fonts.googleapis.com/css2 family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,7 +22,7 @@
             <p>ร่วมกันสร้างฐานข้อมูลเพื่อนซี้สี่ขาของพวกเรา</p>
         </header>
 
-    <div id="dataView" class="spa-view active">
+        <div id="dataView" class="spa-view active">
             <div class="data-layout">
                 <aside class="sidebar">
                     <div class="control-group">
@@ -81,6 +81,11 @@
                     <div class="input-group">
                         <label for="phone">เบอร์ติดต่อ</label>
                         <input type="tel" id="phone" required pattern="[0-9]{9,10}" placeholder="08X-XXX-XXXX">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="description">รายละเอียดเพิ่มเติม (นิสัย, จุดสังเกต, ฯลฯ)</label>
+                        <textarea id="description" rows="3" placeholder="เช่น ปลอกคอสีแดง, ขี้กลัวคนแปลกหน้า, ชอบกินไก่ต้ม..."></textarea>
                     </div>
 
                     <div class="input-group">

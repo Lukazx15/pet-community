@@ -1,51 +1,47 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+// เชื่อมต่อ Supabase
 const supabaseUrl = 'https://tfbeuxtbgmidljjjonxy.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmYmV1eHRiZ21pZGxqampvbnh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5MzY1MTAsImV4cCI6MjA5NjUxMjUxMH0.gQx5jvwd3hbZ_jhb_Ege8znjimcIP9UMMpQDLDpjWKc';
-
 const supabase = createClient(supabaseUrl, supabaseKey);
 
+// อ้างอิง DOM
 const petForm = document.getElementById('petForm');
 const submitBtn = document.getElementById('submitBtn');
 const petListContainer = document.getElementById('petList');
-
 const TABLE_NAME = 'pets'; 
 
+// ตัวแปรส่วนกลางสำหรับระบบค้นหาและกรอง
 let allPetsData = []; 
 let currentFilter = 'all'; 
 
-// 🛡️ ฟังก์ชันความปลอดภัย: ป้องกัน XSS
+// ฟังก์ชันป้องกัน XSS
 function escapeHTML(str) {
     if (!str) return '';
     return str.replace(/[&<>"']/g, function(match) {
-        const masks = {
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#x27;'
-        };
+        const masks = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' };
         return masks[match];
     });
 }
 
-// 🌟 ระบบสลับหน้าจอ (SPA Navbar Switching)
+// ----------------------------------------------------
+// ระบบ SPA สลับหน้าจอ
+// ----------------------------------------------------
 document.querySelectorAll('.nav-item').forEach(link => {
     link.addEventListener('click', (e) => {
         e.preventDefault();
-        
-        // 1. เปลี่ยนสถานะปุ่มใน Navbar
         document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
         e.target.classList.add('active');
         
-        // 2. สลับการแสดงผลของหน้าจอ (Views)
         const targetView = e.target.dataset.target;
         document.querySelectorAll('.spa-view').forEach(view => view.classList.remove('active'));
         document.getElementById(targetView).classList.add('active');
     });
 });
 
-// ฟังก์ชันวาดการ์ดสัตว์เลี้ยงลงบนหน้าจอ
+// ----------------------------------------------------
+// วาดการ์ดแสดงผลข้อมูล
+// ----------------------------------------------------
 function renderPets(pets) {
     petListContainer.innerHTML = '';
     if (pets.length === 0) {
@@ -65,20 +61,25 @@ function renderPets(pets) {
             <p><strong>เจ้าของ:</strong> ${escapeHTML(petData.ownerName)}</p>
             <p><strong>โซนที่อยู่:</strong> ${escapeHTML(petData.zone)}</p>
             <p><strong>ติดต่อ:</strong> ${escapeHTML(petData.phone)}</p>
+            <p style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ddd; color: var(--text-muted);">
+                <strong>รายละเอียด:</strong> ${escapeHTML(petData.description) || '-'}
+            </p>
         `;
         petListContainer.appendChild(card);
     });
 }
 
-// ฟังก์ชันกรองข้อมูลและค้นหา
+// ----------------------------------------------------
+// ระบบกรองและค้นหา
+// ----------------------------------------------------
 function applyFilterAndSearch() {
     const searchTerm = document.getElementById('searchInput').value.toLowerCase();
     
     const filteredPets = allPetsData.filter(pet => {
         const matchesType = currentFilter === 'all' || pet.petType === currentFilter;
         const matchesSearch = pet.petName.toLowerCase().includes(searchTerm) || 
-                              pet.zone.toLowerCase().includes(searchTerm) ||
-                              pet.ownerName.toLowerCase().includes(searchTerm);
+                                pet.zone.toLowerCase().includes(searchTerm) ||
+                                pet.ownerName.toLowerCase().includes(searchTerm);
 
         return matchesType && matchesSearch;
     });
@@ -86,7 +87,20 @@ function applyFilterAndSearch() {
     renderPets(filteredPets);
 }
 
-// ฟังก์ชันดึงข้อมูลจาก Supabase
+document.getElementById('searchInput').addEventListener('input', applyFilterAndSearch);
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        currentFilter = e.target.dataset.type;
+        applyFilterAndSearch();
+    });
+});
+
+// ----------------------------------------------------
+// ดึงข้อมูลจากฐานข้อมูล
+// ----------------------------------------------------
 async function fetchPets() {
     try {
         const { data, error } = await supabase
@@ -104,19 +118,9 @@ async function fetchPets() {
     }
 }
 
-// ดักจับ Event ระบบค้นหาและปุ่มกรอง
-document.getElementById('searchInput').addEventListener('input', applyFilterAndSearch);
-
-document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        e.target.classList.add('active');
-        currentFilter = e.target.dataset.type;
-        applyFilterAndSearch();
-    });
-});
-
-// ฟังก์ชันส่งฟอร์มและอัปโหลดรูป
+// ----------------------------------------------------
+// บันทึกข้อมูลสัตว์เลี้ยงใหม่
+// ----------------------------------------------------
 petForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     submitBtn.disabled = true;
@@ -159,6 +163,7 @@ petForm.addEventListener('submit', async (e) => {
             ownerName: document.getElementById('ownerName').value,
             zone: document.getElementById('zone').value,
             phone: document.getElementById('phone').value,
+            description: document.getElementById('description').value || '',
             imageUrl: uploadedImageUrl
         };
 
@@ -170,8 +175,8 @@ petForm.addEventListener('submit', async (e) => {
 
         alert("บันทึกข้อมูลเรียบร้อยแล้ว! 🐾");
         petForm.reset(); 
-
-        // 🌟 เพิ่มเติมเพื่อประสบการณ์ผู้ใช้ที่ดี: เมื่อบันทึกเสร็จ ให้สลับหน้าจอกลับมาหน้าหลักอัตโนมัติ
+        
+        // สลับหน้าจอกลับมาหน้าหลักอัตโนมัติ
         document.querySelector('[data-target="dataView"]').click();
 
     } catch (err) {
@@ -183,13 +188,14 @@ petForm.addEventListener('submit', async (e) => {
     }
 });
 
-// ตั้งค่า Real-time
+// ----------------------------------------------------
+// เปิด Real-time Subscription และโหลดข้อมูลครั้งแรก
+// ----------------------------------------------------
 supabase
-  .channel('public:pets')
-  .on('postgres_changes', { event: '*', schema: 'public', table: TABLE_NAME }, (payload) => {
-      fetchPets(); 
-  })
-  .subscribe();
+    .channel('public:pets')
+    .on('postgres_changes', { event: '*', schema: 'public', table: TABLE_NAME }, (payload) => {
+        fetchPets(); 
+    })
+    .subscribe();
 
-// เรียกใช้ครั้งแรกตอนโหลดเว็บ
 fetchPets();
