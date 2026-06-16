@@ -1,19 +1,25 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 
 @Injectable()
 export class PrismaService implements OnModuleInit, OnModuleDestroy {
-  // Prisma 7: extending PrismaClient is broken — use composition instead.
-  private readonly client = new PrismaClient();
+  private readonly client: PrismaClient;
 
-  // ── Model accessors ─────────────────────────────────────────────
-  // These keep the rest of the codebase working unchanged:
-  //   this.prisma.user.findUnique(...)
-  //   this.prisma.pet.create(...)
+  constructor(config: ConfigService) {
+    // Prisma 7 requires an explicit adapter — it no longer auto-reads DATABASE_URL
+    const adapter = new PrismaPg({
+      connectionString: config.get<string>('DATABASE_URL') as string,
+    });
+    this.client = new PrismaClient({ adapter });
+  }
+
+  // ── Model accessors ────────────────────────────────────────────
   get user() { return this.client.user; }
   get pet()  { return this.client.pet;  }
 
-  // ── Lifecycle ────────────────────────────────────────────────────
-  async onModuleInit()   { await this.client.$connect();    }
-  async onModuleDestroy(){ await this.client.$disconnect(); }
+  // ── Lifecycle ──────────────────────────────────────────────────
+  async onModuleInit()    { await this.client.$connect();    }
+  async onModuleDestroy() { await this.client.$disconnect(); }
 }
