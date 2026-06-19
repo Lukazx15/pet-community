@@ -5,7 +5,7 @@
 // The backend API URL. Replace the production URL with your actual backend URL after deploying it (e.g. on Render)
 const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://localhost:3001'
-  : 'https://pet-community-backend.onrender.com'; // Update this to your deployed backend URL
+  : 'https://pet-community-gek4.onrender.com'; // Update this to your deployed backend URL
 
 
 // ─── State ───────────────────────────────────────────────────────────────────
@@ -20,10 +20,10 @@ const state = {
 };
 
 // ─── Auth helpers ─────────────────────────────────────────────────────────────
-function getToken()    { return localStorage.getItem('pet_token'); }
-function getUser()     { return JSON.parse(localStorage.getItem('pet_user') || 'null'); }
-function isAdmin()     { return getUser()?.role === 'admin'; }
-function isLoggedIn()  { return !!getToken(); }
+function getToken() { return localStorage.getItem('pet_token'); }
+function getUser() { return JSON.parse(localStorage.getItem('pet_user') || 'null'); }
+function isAdmin() { return getUser()?.role === 'admin'; }
+function isLoggedIn() { return !!getToken(); }
 
 function saveAuth(data) {
   localStorage.setItem('pet_token', data.access_token);
@@ -83,12 +83,12 @@ function showToast(message, type = 'default') {
 }
 
 // ─── DOM refs ─────────────────────────────────────────────────────────────────
-const petListContainer   = document.getElementById('petList');
-const loadMoreContainer  = document.getElementById('loadMoreContainer');
-const loadMoreBtn        = document.getElementById('loadMoreBtn');
-const emptyState         = document.getElementById('emptyState');
-const totalCountEl       = document.getElementById('totalCount');
-const searchInput        = document.getElementById('searchInput');
+const petListContainer = document.getElementById('petList');
+const loadMoreContainer = document.getElementById('loadMoreContainer');
+const loadMoreBtn = document.getElementById('loadMoreBtn');
+const emptyState = document.getElementById('emptyState');
+const totalCountEl = document.getElementById('totalCount');
+const searchInput = document.getElementById('searchInput');
 
 // ─── Render Pets ──────────────────────────────────────────────────────────────
 function renderSkeletons(count = 6) {
@@ -265,13 +265,13 @@ document.querySelectorAll('.nav-item').forEach((link) => {
 });
 
 // ─── Auth Modal ───────────────────────────────────────────────────────────────
-const authModal     = document.getElementById('authModal');
-const openAuthBtn   = document.getElementById('openAuthBtn');
-const closeAuthBtn  = document.getElementById('closeAuthModal');
-const tabLogin      = document.getElementById('tabLogin');
-const tabRegister   = document.getElementById('tabRegister');
-const loginForm     = document.getElementById('loginForm');
-const registerForm  = document.getElementById('registerForm');
+const authModal = document.getElementById('authModal');
+const openAuthBtn = document.getElementById('openAuthBtn');
+const closeAuthBtn = document.getElementById('closeAuthModal');
+const tabLogin = document.getElementById('tabLogin');
+const tabRegister = document.getElementById('tabRegister');
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
 
 function openAuthModal(tab = 'login') {
   authModal.classList.remove('hidden');
@@ -310,7 +310,7 @@ document.getElementById('bannerLoginLink').addEventListener('click', (e) => { e.
 loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const loginBtn = document.getElementById('loginBtn');
-  const errorEl  = document.getElementById('loginError');
+  const errorEl = document.getElementById('loginError');
   errorEl.classList.add('hidden');
   loginBtn.disabled = true;
   loginBtn.textContent = 'กำลังเข้าสู่ระบบ...';
@@ -343,7 +343,7 @@ loginForm.addEventListener('submit', async (e) => {
 registerForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const registerBtn = document.getElementById('registerBtn');
-  const errorEl     = document.getElementById('registerError');
+  const errorEl = document.getElementById('registerError');
   errorEl.classList.add('hidden');
   registerBtn.disabled = true;
   registerBtn.textContent = 'กำลังสร้างบัญชี...';
@@ -407,14 +407,14 @@ function updateNavAuth() {
 }
 
 // ─── Add Pet Form ─────────────────────────────────────────────────────────────
-const petForm   = document.getElementById('petForm');
+const petForm = document.getElementById('petForm');
 const submitBtn = document.getElementById('submitBtn');
 const submitBtnText = document.getElementById('submitBtnText');
 const formError = document.getElementById('formError');
 
 // File upload preview
 const petImageInput = document.getElementById('petImage');
-const imagePreview  = document.getElementById('imagePreview');
+const imagePreview = document.getElementById('imagePreview');
 const fileUploadText = document.getElementById('fileUploadText');
 
 petImageInput.addEventListener('change', () => {
@@ -491,11 +491,11 @@ petForm.addEventListener('submit', async (e) => {
 
 // ─── Admin: Edit & Delete (event delegation) ─────────────────────────────────
 petListContainer.addEventListener('click', async (e) => {
-  const editBtn  = e.target.closest('.edit-btn');
-  const delBtn   = e.target.closest('.delete-btn');
+  const editBtn = e.target.closest('.edit-btn');
+  const delBtn = e.target.closest('.delete-btn');
 
   if (editBtn) openEditModal(editBtn.dataset.id);
-  if (delBtn)  handleDelete(delBtn.dataset.id);
+  if (delBtn) handleDelete(delBtn.dataset.id);
 });
 
 async function handleDelete(id) {
@@ -515,10 +515,10 @@ async function handleDelete(id) {
 }
 
 // ─── Admin: Edit Modal ────────────────────────────────────────────────────────
-const editModal    = document.getElementById('editModal');
+const editModal = document.getElementById('editModal');
 const closeEditBtn = document.getElementById('closeEditModal');
-const editPetForm  = document.getElementById('editPetForm');
-const editError    = document.getElementById('editError');
+const editPetForm = document.getElementById('editPetForm');
+const editError = document.getElementById('editError');
 const editSubmitBtn = document.getElementById('editSubmitBtn');
 
 closeEditBtn.addEventListener('click', () => {
