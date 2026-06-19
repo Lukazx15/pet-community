@@ -204,6 +204,14 @@ h1, h2, h3, h4 { font-weight: 600; line-height: 1.3; }
   align-items: center;
 }
 
+.nav-logo-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  display: block;
+}
+
 .nav-auth, .nav-user { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
 .user-chip {
