@@ -2,7 +2,11 @@
 //  PetCommunity — Frontend App (API-based, no Supabase SDK)
 // ═══════════════════════════════════════════════════════════════
 
-const API_BASE = 'http://localhost:3001';
+// The backend API URL. Replace the production URL with your actual backend URL after deploying it (e.g. on Render)
+const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:3001'
+  : 'https://pet-community-backend.onrender.com'; // Update this to your deployed backend URL
+
 
 // ─── State ───────────────────────────────────────────────────────────────────
 const state = {
