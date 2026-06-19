@@ -175,12 +175,33 @@ h1, h2, h3, h4 { font-weight: 600; line-height: 1.3; }
   font-size: 14px;
   font-weight: 500;
   transition: all var(--duration) var(--ease);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .nav-item:hover { background: var(--cream-dark); color: var(--text); }
 .nav-item.active {
   background: var(--peach-light);
   color: var(--peach-dark);
   font-weight: 600;
+}
+
+.icon-svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2px;
+  fill: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.logo-svg {
+  width: 24px;
+  height: 24px;
+  stroke: var(--peach-dark);
+  display: flex;
+  align-items: center;
 }
 
 .nav-auth, .nav-user { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
@@ -608,6 +629,43 @@ form { padding: 28px 36px; }
   background: #fff;
 }
 .input-group textarea { resize: vertical; min-height: 80px; }
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  font-size: 16px;
+  user-select: none;
+  transition: color var(--duration) var(--ease), transform 0.1s var(--ease);
+}
+
+.password-toggle-btn:hover {
+  color: var(--peach-dark);
+}
+
+.password-toggle-btn:active {
+  transform: scale(0.9);
+}
 
 /* ─── File Upload ────────────────────────────────────────────── */
 .file-upload-wrapper {

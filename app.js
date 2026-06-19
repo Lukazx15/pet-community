@@ -117,14 +117,14 @@ function renderPets(pets, append = false) {
            <img src="${esc(pet.imageUrl)}" alt="รูปภาพ ${esc(pet.petName)}" loading="lazy" />
          </div>`
       : `<div class="no-photo-placeholder">
-           <span>${pet.petType === 'สุนัข' ? '🐶' : pet.petType === 'แมว' ? '🐱' : pet.petType === 'นก' ? '🐦' : '🐾'}</span>
+           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-svg" style="width: 48px; height: 48px; stroke: var(--text-light);"><circle cx="12" cy="5" r="2"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="7" r="2"/><path d="M12 21c4.5 0 6-3 6-6s-1.5-6-6-6-6 3-6 6 1.5 6 6 6z"/></svg>
            <small>ไม่มีรูปภาพ</small>
          </div>`;
 
     const adminActions = isAdmin()
       ? `<div class="admin-actions">
-           <button class="btn btn-ghost btn-sm edit-btn" data-id="${esc(pet.id)}" title="แก้ไข">✏️ แก้ไข</button>
-           <button class="btn btn-danger btn-sm delete-btn" data-id="${esc(pet.id)}" title="ลบ">🗑️ ลบ</button>
+           <button class="btn btn-ghost btn-sm edit-btn" data-id="${esc(pet.id)}" title="แก้ไข"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-svg"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> แก้ไข</button>
+           <button class="btn btn-danger btn-sm delete-btn" data-id="${esc(pet.id)}" title="ลบ"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-svg"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg> ลบ</button>
          </div>`
       : '';
 
@@ -137,9 +137,9 @@ function renderPets(pets, append = false) {
           <span class="pet-type-badge">${esc(pet.petType)}</span>
         </div>
         <ul class="pet-info-list">
-          <li><span class="pet-info-label">👤 เจ้าของ:</span>${esc(pet.ownerName)}</li>
-          <li><span class="pet-info-label">📍 โซน:</span>${esc(pet.zone)}</li>
-          <li><span class="pet-info-label">📞 ติดต่อ:</span>${esc(pet.phone)}</li>
+          <li><span class="pet-info-label">เจ้าของ:</span>${esc(pet.ownerName)}</li>
+          <li><span class="pet-info-label">โซน:</span>${esc(pet.zone)}</li>
+          <li><span class="pet-info-label">ติดต่อ:</span>${esc(pet.phone)}</li>
         </ul>
         ${pet.description ? `<p class="pet-description">"${esc(pet.description)}"</p>` : ''}
         ${adminActions}
@@ -199,13 +199,13 @@ async function fetchPets(append = false) {
     console.error('Fetch error:', err);
     petListContainer.innerHTML = `
       <div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--text-muted);">
-        <span style="font-size:40px; display:block; margin-bottom:12px;">😿</span>
-        ไม่สามารถโหลดข้อมูลได้ กรุณาตรวจสอบว่า Backend API กำลังทำงาน
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-svg" style="width:40px;height:40px;margin-bottom:12px;"><circle cx="12" cy="12" r="10"></circle><path d="M16 16s-1.5-2-4-2-4 2-4 2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+        <br>ไม่สามารถโหลดข้อมูลได้ กรุณาตรวจสอบว่า Backend API กำลังทำงาน
         <br><small style="font-size:12px; margin-top:8px; display:block;">ข้อผิดพลาด: ${esc(err.message)}</small>
       </div>`;
   } finally {
     state.isLoading = false;
-    loadMoreBtn.textContent = 'โหลดเพิ่มเติม 🐾';
+    loadMoreBtn.textContent = 'โหลดเพิ่มเติม';
     loadMoreBtn.disabled = false;
   }
 }
@@ -281,9 +281,11 @@ function openAuthModal(tab = 'login') {
 function closeAuthModal() {
   authModal.classList.add('hidden');
   document.body.style.overflow = '';
+  resetPasswordVisibility();
 }
 
 function switchAuthTab(tab) {
+  resetPasswordVisibility();
   if (tab === 'login') {
     tabLogin.classList.add('active');
     tabRegister.classList.remove('active');
@@ -329,7 +331,7 @@ loginForm.addEventListener('submit', async (e) => {
     closeAuthModal();
     updateNavAuth();
     loginForm.reset();
-    showToast(`ยินดีต้อนรับ, ${data.user.displayName}! 🐾`, 'success');
+    showToast(`ยินดีต้อนรับ, ${data.user.displayName}!`, 'success');
   } catch (err) {
     errorEl.textContent = err.message;
     errorEl.classList.remove('hidden');
@@ -348,6 +350,17 @@ registerForm.addEventListener('submit', async (e) => {
   registerBtn.disabled = true;
   registerBtn.textContent = 'กำลังสร้างบัญชี...';
 
+  const password = document.getElementById('regPassword').value;
+  const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+  if (password !== confirmPassword) {
+    errorEl.textContent = 'รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน';
+    errorEl.classList.remove('hidden');
+    registerBtn.disabled = false;
+    registerBtn.textContent = 'สร้างบัญชี';
+    return;
+  }
+
   try {
     const data = await apiCall('/auth/register', {
       method: 'POST',
@@ -363,7 +376,7 @@ registerForm.addEventListener('submit', async (e) => {
     closeAuthModal();
     updateNavAuth();
     registerForm.reset();
-    showToast(`สร้างบัญชีสำเร็จ! ยินดีต้อนรับ ${data.user.displayName} 🎉`, 'success');
+    showToast(`สร้างบัญชีสำเร็จ! ยินดีต้อนรับ ${data.user.displayName}`, 'success');
   } catch (err) {
     errorEl.textContent = err.message;
     errorEl.classList.remove('hidden');
@@ -377,7 +390,7 @@ registerForm.addEventListener('submit', async (e) => {
 document.getElementById('logoutBtn').addEventListener('click', () => {
   clearAuth();
   updateNavAuth();
-  showToast('ออกจากระบบเรียบร้อย 👋');
+  showToast('ออกจากระบบเรียบร้อย');
   // Re-render to remove admin buttons
   state.page = 1;
   fetchPets(false);
@@ -455,7 +468,7 @@ petForm.addEventListener('submit', async (e) => {
 
   formError.classList.add('hidden');
   submitBtn.disabled = true;
-  submitBtnText.textContent = '⏳ กำลังอัปโหลด...';
+  submitBtnText.textContent = 'กำลังอัปโหลด...';
 
   try {
     const formData = new FormData();
@@ -474,18 +487,18 @@ petForm.addEventListener('submit', async (e) => {
     petForm.reset();
     imagePreview.classList.add('hidden');
     fileUploadText.textContent = 'คลิกหรือลากไฟล์มาวางที่นี่';
-    showToast('บันทึกข้อมูลเรียบร้อย! 🐾', 'success');
+    showToast('บันทึกข้อมูลเรียบร้อย!', 'success');
 
     // Switch back to data view and reload
     document.querySelector('[data-target="dataView"]').click();
     state.page = 1;
     fetchPets(false);
   } catch (err) {
-    formError.textContent = `❌ ${err.message}`;
+    formError.textContent = `${err.message}`;
     formError.classList.remove('hidden');
   } finally {
     submitBtn.disabled = false;
-    submitBtnText.textContent = '🐾 บันทึกข้อมูล';
+    submitBtnText.textContent = 'บันทึกข้อมูล';
   }
 });
 
@@ -508,7 +521,7 @@ async function handleDelete(id) {
     state.total -= 1;
     totalCountEl.textContent = state.total.toLocaleString('th-TH');
     if (petListContainer.children.length === 0) showEmptyState(true);
-    showToast('ลบข้อมูลสัตว์เลี้ยงเรียบร้อย 🗑️', 'success');
+    showToast('ลบข้อมูลสัตว์เลี้ยงเรียบร้อย', 'success');
   } catch (err) {
     showToast(`ลบไม่สำเร็จ: ${err.message}`, 'error');
   }
@@ -547,11 +560,11 @@ async function openEditModal(id) {
     document.getElementById('editPetType').value =
       card.querySelector('.pet-type-badge')?.textContent.trim() || '';
     document.getElementById('editOwnerName').value =
-      infos[0]?.textContent.replace('👤 เจ้าของ:', '').trim() || '';
+      infos[0]?.textContent.replace('เจ้าของ:', '').trim() || '';
     document.getElementById('editZone').value =
-      infos[1]?.textContent.replace('📍 โซน:', '').trim() || '';
+      infos[1]?.textContent.replace('โซน:', '').trim() || '';
     document.getElementById('editPhone').value =
-      infos[2]?.textContent.replace('📞 ติดต่อ:', '').trim() || '';
+      infos[2]?.textContent.replace('ติดต่อ:', '').trim() || '';
     document.getElementById('editDescription').value =
       card.querySelector('.pet-description')?.textContent.replace(/^"|"$/g, '').trim() || '';
   }
@@ -561,7 +574,7 @@ editPetForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   editError.classList.add('hidden');
   editSubmitBtn.disabled = true;
-  editSubmitBtn.textContent = '⏳ กำลังบันทึก...';
+  editSubmitBtn.textContent = 'กำลังบันทึก...';
 
   const id = document.getElementById('editPetId').value;
 
@@ -581,16 +594,48 @@ editPetForm.addEventListener('submit', async (e) => {
 
     editModal.classList.add('hidden');
     document.body.style.overflow = '';
-    showToast('แก้ไขข้อมูลเรียบร้อย ✏️', 'success');
+    showToast('แก้ไขข้อมูลเรียบร้อย', 'success');
     state.page = 1;
     fetchPets(false);
   } catch (err) {
-    editError.textContent = `❌ ${err.message}`;
+    editError.textContent = `${err.message}`;
     editError.classList.remove('hidden');
   } finally {
     editSubmitBtn.disabled = false;
     editSubmitBtn.textContent = 'บันทึกการแก้ไข';
   }
+});
+
+// ─── Password Visibility Toggle ───────────────────────────────────────────────
+const EYE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-svg"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+const EYE_OFF_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-svg"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
+function resetPasswordVisibility() {
+  document.querySelectorAll('.password-input-wrapper input').forEach((input) => {
+    input.type = 'password';
+  });
+  document.querySelectorAll('.password-toggle-btn').forEach((btn) => {
+    btn.innerHTML = EYE_SVG;
+    btn.setAttribute('aria-label', 'แสดงรหัสผ่าน');
+  });
+}
+
+document.querySelectorAll('.password-toggle-btn').forEach((btn) => {
+  btn.innerHTML = EYE_SVG; // Initialize SVG
+  btn.addEventListener('click', () => {
+    const input = btn.previousElementSibling;
+    if (input && (input.type === 'password' || input.type === 'text')) {
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = EYE_OFF_SVG;
+        btn.setAttribute('aria-label', 'ซ่อนรหัสผ่าน');
+      } else {
+        input.type = 'password';
+        btn.innerHTML = EYE_SVG;
+        btn.setAttribute('aria-label', 'แสดงรหัสผ่าน');
+      }
+    }
+  });
 });
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
