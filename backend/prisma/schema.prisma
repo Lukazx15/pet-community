@@ -3,10 +3,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  // Output to the exact location @prisma/client/default.d.ts re-exports from.
-  // Without this, Prisma 7 outputs to node_modules/.prisma/client (wrong directory)
-  // and TypeScript cannot find PrismaClient, Role, etc.
-  output   = "../node_modules/@prisma/client/.prisma/client"
 }
 
 datasource db {
