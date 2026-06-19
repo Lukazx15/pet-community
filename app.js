@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-//  PetCommunity — Frontend App (API-based, no Supabase SDK)
+//  MINI HOUSE — Frontend App (API-based, no Supabase SDK)
 // ═══════════════════════════════════════════════════════════════
 
 // The backend API URL. Replace the production URL with your actual backend URL after deploying it (e.g. on Render)
