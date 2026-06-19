@@ -5,7 +5,7 @@
 // The backend API URL. Replace the production URL with your actual backend URL after deploying it (e.g. on Render)
 const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://localhost:3001'
-  : 'https://pet-community-gek4.onrender.com'; // Update this to your deployed backend URL
+  : 'https://pet-community-gek4.onrender.com';
 
 
 // ─── State ───────────────────────────────────────────────────────────────────
