@@ -5,7 +5,7 @@ export class RegisterDto {
   email: string;
 
   @IsString()
-  @MinLength(6, { message: 'Password must be at least 6 characters' })
+  @MinLength(9, { message: 'Password must be more than 8 characters' })
   @MaxLength(50)
   password: string;
 

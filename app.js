@@ -350,8 +350,26 @@ registerForm.addEventListener('submit', async (e) => {
   registerBtn.disabled = true;
   registerBtn.textContent = 'กำลังสร้างบัญชี...';
 
+  const email = document.getElementById('regEmail').value.trim();
   const password = document.getElementById('regPassword').value;
   const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    errorEl.textContent = 'รูปแบบอีเมลไม่ถูกต้อง';
+    errorEl.classList.remove('hidden');
+    registerBtn.disabled = false;
+    registerBtn.textContent = 'สร้างบัญชี';
+    return;
+  }
+
+  if (password.length <= 8) {
+    errorEl.textContent = 'รหัสผ่านต้องมากกว่า 8 ตัวอักษร';
+    errorEl.classList.remove('hidden');
+    registerBtn.disabled = false;
+    registerBtn.textContent = 'สร้างบัญชี';
+    return;
+  }
 
   if (password !== confirmPassword) {
     errorEl.textContent = 'รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน';
@@ -366,8 +384,8 @@ registerForm.addEventListener('submit', async (e) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        email: document.getElementById('regEmail').value,
-        password: document.getElementById('regPassword').value,
+        email: email,
+        password: password,
         displayName: document.getElementById('regDisplayName').value,
       }),
     });
