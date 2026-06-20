@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FFFDF9;
+  --color-cream-dark: #FFF5EC;
+  --color-cream-border: #F0E4D7;
+  --color-peach: #F5A87B;
+  --color-peach-dark: #E8845A;
+  --color-peach-light: #FDE8D8;
+  --color-sage: #A8C5A0;
+  --color-sage-light: #EBF4E9;
+
+  --font-prompt: 'Prompt', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+
+  --animate-shimmer: shimmer 1.6s infinite linear;
+  --animate-fade-slide: fadeSlide 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --animate-fade-in: fadeIn 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --animate-slide-up: slideUp 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --animate-toast-in: toastIn 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  @keyframes shimmer {
+    0% {
+      background-position: -600px 0;
+    }
+    100% {
+      background-position: 600px 0;
+    }
+  }
+  @keyframes fadeSlide {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes toastIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Custom global styles to match base layout */
+body {
+  background-color: var(--color-cream);
+  color: #3D2B1F;
+  font-family: 'Prompt', 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Form input custom focus ring */
+.input-focus-ring:focus {
+  border-color: var(--color-peach);
+  box-shadow: 0 0 0 3px rgba(245, 168, 123, 0.15);
+  background-color: #fff;
+  outline: none;
+}
