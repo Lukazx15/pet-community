@@ -9,8 +9,8 @@ describe('App & Pets Auth (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
 
-  const adminEmail = 'admin@petcommunity.com';
-  const userEmail = `user-${Date.now()}@test.com`;
+  const adminUsername = 'admin';
+  const userUsername = `user-${Date.now()}`;
   let adminToken: string;
   let userToken: string;
   let petId: string;
@@ -25,7 +25,7 @@ describe('App & Pets Auth (e2e)', () => {
 
     prisma = app.get(PrismaService);
     // Cleanup any existing test users to ensure clean registration
-    await prisma.user.deleteMany({ where: { email: { in: [adminEmail, userEmail] } } });
+    await prisma.user.deleteMany({ where: { username: { in: [adminUsername, userUsername] } } });
   });
 
   afterAll(async () => {
@@ -33,7 +33,7 @@ describe('App & Pets Auth (e2e)', () => {
     if (petId) {
       await prisma.pet.deleteMany({ where: { id: petId } });
     }
-    await prisma.user.deleteMany({ where: { email: { in: [adminEmail, userEmail] } } });
+    await prisma.user.deleteMany({ where: { username: { in: [adminUsername, userUsername] } } });
     await app.close();
   });
 
@@ -42,7 +42,7 @@ describe('App & Pets Auth (e2e)', () => {
     const adminRes = await request(app.getHttpServer())
       .post('/auth/register')
       .send({
-        email: adminEmail,
+        username: adminUsername,
         password: 'password123',
         displayName: 'Test Admin',
       })
@@ -55,7 +55,7 @@ describe('App & Pets Auth (e2e)', () => {
     const userRes = await request(app.getHttpServer())
       .post('/auth/register')
       .send({
-        email: userEmail,
+        username: userUsername,
         password: 'password123',
         displayName: 'Test User',
       })

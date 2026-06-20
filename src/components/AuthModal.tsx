@@ -16,13 +16,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [showPassword, setShowPassword] = useState(false);
 
   // Form Fields
-  const [loginEmail, setLoginEmail] = useState('');
+  const [loginUsername, setLoginUsername] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const [regDisplayName, setRegDisplayName] = useState('');
-  const [regEmail, setRegEmail] = useState('');
+  const [regUsername, setRegUsername] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [regError, setRegError] = useState('');
@@ -38,7 +38,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: loginEmail,
+          username: loginUsername,
           password: loginPassword,
         }),
       });
@@ -58,12 +58,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setRegError('');
     setIsRegistering(true);
 
-    const emailTrimmed = regEmail.trim();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const usernameTrimmed = regUsername.trim();
 
-    // Email format check
-    if (!emailRegex.test(emailTrimmed)) {
-      setRegError('รูปแบบอีเมลไม่ถูกต้อง');
+    // Username length check
+    if (usernameTrimmed.length < 3) {
+      setRegError('ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร');
       setIsRegistering(false);
       return;
     }
@@ -87,7 +86,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: emailTrimmed,
+          username: usernameTrimmed,
           password: regPassword,
           displayName: regDisplayName,
         }),
@@ -162,13 +161,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             <h2 className="text-[20px] font-bold text-[#3D2B1F] mb-5 text-center">ยินดีต้อนรับกลับ!</h2>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="loginEmail" className="text-[13px] font-bold text-[#3D2B1F]">อีเมล</label>
+              <label htmlFor="loginUsername" className="text-[13px] font-bold text-[#3D2B1F]">ชื่อผู้ใช้</label>
               <input
-                type="email"
-                id="loginEmail"
-                placeholder="your@email.com"
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
+                type="text"
+                id="loginUsername"
+                placeholder="ชื่อผู้ใช้ของคุณ"
+                value={loginUsername}
+                onChange={(e) => setLoginUsername(e.target.value)}
                 required
                 className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
               />
@@ -244,13 +243,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="regEmail" className="text-[13px] font-bold text-[#3D2B1F]">อีเมล</label>
+              <label htmlFor="regUsername" className="text-[13px] font-bold text-[#3D2B1F]">ชื่อผู้ใช้</label>
               <input
-                type="email"
-                id="regEmail"
-                placeholder="your@email.com"
-                value={regEmail}
-                onChange={(e) => setRegEmail(e.target.value)}
+                type="text"
+                id="regUsername"
+                placeholder="ชื่อผู้ใช้สำหรับเข้าสู่ระบบ"
+                value={regUsername}
+                onChange={(e) => setRegUsername(e.target.value)}
                 required
                 className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
               />
