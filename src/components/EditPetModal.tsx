@@ -21,9 +21,46 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
   const [phone, setPhone] = useState(pet.phone);
   const [description, setDescription] = useState(pet.description || '');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (file: File | null) => {
+    if (!file) {
+      setSelectedFile(null);
+      setPreviewUrl(null);
+      return;
+    }
+    setSelectedFile(file);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      if (e.target?.result) {
+        setPreviewUrl(e.target.result as string);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(true);
+  };
+
+  const handleDragLeave = () => {
+    setDragOver(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFileChange(e.dataTransfer.files[0]);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,17 +212,67 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
 
             <div className="flex flex-col gap-1.5 md:col-span-2">
               <label htmlFor="editPetImage" className="text-[13px] font-bold text-neutral-600 tracking-wide">เปลี่ยนรูปภาพ (ไม่บังคับ)</label>
-              <input
-                type="file"
-                id="editPetImage"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => {
-                  if (e.target.files && e.target.files[0]) {
-                    setSelectedFile(e.target.files[0]);
-                  }
-                }}
-                className="px-4 py-3 border border-cream-border rounded-2xl bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring file:mr-4 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-[12px] file:font-bold file:bg-peach-light file:text-peach-dark hover:file:bg-peach/25 file:transition-colors file:cursor-pointer shadow-xs"
-              />
+              <div
+                className={`relative border-2 border-dashed rounded-2xl overflow-hidden transition-all duration-300 ease-out cursor-pointer p-6 text-center ${
+                  dragOver
+                    ? 'border-peach bg-peach-light shadow-xs scale-[0.99]'
+                    : 'border-cream-border bg-white/40 hover:bg-white/90 hover:border-peach hover:shadow-xs'
+                }`}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <input
+                  type="file"
+                  id="editPetImage"
+                  ref={fileInputRef}
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files[0]) {
+                      handleFileChange(e.target.files[0]);
+                    }
+                  }}
+                  className="hidden"
+                />
+                <div className="flex flex-col items-center gap-2 pointer-events-none">
+                  <div className="w-10 h-10 rounded-full bg-peach-light flex items-center justify-center text-peach-dark mb-1">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      className="w-5 h-5 stroke-current"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </div>
+                  <span className="text-[13.5px] text-neutral-600 font-bold block">
+                    {selectedFile ? selectedFile.name : 'คลิกเพื่อเปลี่ยนไฟล์ หรือลากไฟล์มาวางที่นี่'}
+                  </span>
+                  <span className="text-[12px] text-neutral-400 block">PNG, JPEG, WEBP — ไม่เกิน 5MB</span>
+                </div>
+              </div>
+              
+              {previewUrl && (
+                <div className="mt-3 rounded-2xl overflow-hidden max-h-[180px] border border-cream-border shadow-xs animate-fade-in relative group">
+                  <img src={previewUrl} alt="Preview" className="w-full h-[180px] object-cover block" />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleFileChange(null);
+                    }}
+                    className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center text-[12px] transition-colors cursor-pointer"
+                    title="ลบรูปภาพ"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
