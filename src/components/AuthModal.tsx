@@ -111,32 +111,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-[#3D2B1F]/45 backdrop-blur-[6px] z-[500] flex items-center justify-center p-4 animate-fade-in"
+      className="fixed inset-0 bg-neutral-900/30 backdrop-blur-md z-[500] flex items-center justify-center p-4 animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white rounded-[20px] shadow-[0_8px_40px_rgba(61,43,31,0.14)] p-9 w-full max-w-[440px] max-h-[90vh] overflow-y-auto relative animate-slide-up">
+      <div className="glass-panel bg-white/80 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.06)] p-8 w-full max-w-[420px] max-h-[90vh] overflow-y-auto relative animate-slide-up border border-white/60">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 bg-cream-dark border-none rounded-full w-8 h-8 cursor-pointer text-[13px] text-neutral-500 flex items-center justify-center transition-all hover:bg-cream-border hover:text-[#3D2B1F]"
+          className="absolute top-4 right-4 bg-white/60 hover:bg-peach-light text-neutral-400 hover:text-peach-dark border border-cream-border rounded-full w-8 h-8 cursor-pointer text-[14px] flex items-center justify-center transition-all duration-300 shadow-xs"
           aria-label="ปิด"
         >
           ✕
         </button>
 
         {/* Tab Switcher */}
-        <div className="flex gap-1 bg-cream-dark rounded-full p-1 mb-6">
+        <div className="flex gap-1 bg-white/40 border border-cream-border rounded-full p-1 mb-6 shadow-xs">
           <button
             onClick={() => {
               setActiveTab('login');
               setShowPassword(false);
             }}
-            className={`flex-1 py-2 rounded-full text-[14px] font-medium cursor-pointer transition-all ${
+            className={`flex-1 py-2.5 rounded-full text-[13.5px] font-bold cursor-pointer transition-all duration-300 ${
               activeTab === 'login'
-                ? 'bg-white text-peach-dark shadow-sm font-semibold'
-                : 'bg-transparent text-[#8A7060]'
+                ? 'bg-white text-peach-dark shadow-xs border border-peach/10'
+                : 'bg-transparent text-neutral-500 hover:text-neutral-700'
             }`}
           >
             เข้าสู่ระบบ
@@ -146,10 +146,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               setActiveTab('register');
               setShowPassword(false);
             }}
-            className={`flex-1 py-2 rounded-full text-[14px] font-medium cursor-pointer transition-all ${
+            className={`flex-1 py-2.5 rounded-full text-[13.5px] font-bold cursor-pointer transition-all duration-300 ${
               activeTab === 'register'
-                ? 'bg-white text-peach-dark shadow-sm font-semibold'
-                : 'bg-transparent text-[#8A7060]'
+                ? 'bg-white text-peach-dark shadow-xs border border-peach/10'
+                : 'bg-transparent text-neutral-500 hover:text-neutral-700'
             }`}
           >
             สมัครสมาชิก
@@ -159,9 +159,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Login Form */}
         {activeTab === 'login' && (
           <form onSubmit={handleLoginSubmit} className="space-y-4">
-            <h2 className="text-[20px] font-bold text-[#3D2B1F] mb-5 text-center">ยินดีต้อนรับกลับ!</h2>
+            <h2 className="text-[20px] font-bold text-neutral-800 mb-5 text-center tracking-tight">ยินดีต้อนรับกลับ!</h2>
+            
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="loginUsername" className="text-[13px] font-bold text-[#3D2B1F]">ชื่อผู้ใช้</label>
+              <label htmlFor="loginUsername" className="text-[13px] font-bold text-neutral-600 tracking-wide">ชื่อผู้ใช้</label>
               <input
                 type="text"
                 id="loginUsername"
@@ -169,11 +170,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 value={loginUsername}
                 onChange={(e) => setLoginUsername(e.target.value)}
                 required
-                className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                className="px-4 py-3 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
               />
             </div>
+            
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="loginPassword" className="text-[13px] font-bold text-[#3D2B1F]">รหัสผ่าน</label>
+              <label htmlFor="loginPassword" className="text-[13px] font-bold text-neutral-600 tracking-wide">รหัสผ่าน</label>
               <div className="relative flex items-center w-full">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -182,12 +184,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   required
-                  className="p-3 pr-11 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                  className="px-4 py-3 pr-12 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 bg-transparent border-none text-neutral-500 cursor-pointer p-1 rounded-full hover:text-peach-dark active:scale-90"
+                  className="absolute right-3.5 bg-transparent border-none text-neutral-400 cursor-pointer p-1 rounded-full hover:text-peach-dark active:scale-90 transition-colors"
                   aria-label="แสดงรหัสผ่าน"
                 >
                   {showPassword ? EYE_OFF_SVG : EYE_SVG}
@@ -196,7 +198,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
 
             {loginError && (
-              <div className="bg-[#fdecea] border border-[#f5c6cb] text-[#c62828] rounded-[14px] p-3 text-[13px]">
+              <div className="bg-[#fdecea] border border-[#f5c6cb] text-[#c62828] rounded-2xl p-4 text-[13px] shadow-xs">
                 {loginError}
               </div>
             )}
@@ -204,11 +206,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={isLoggingIn}
-              className="btn btn-primary w-full bg-gradient-to-r from-peach to-peach-dark text-white rounded-full py-3.5 text-[14px] font-semibold transition-all duration-250 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 shadow-[0_4px_14px_rgba(232,132,90,0.35)]"
+              className="w-full bg-gradient-to-r from-peach to-peach-dark text-white rounded-2xl py-3.5 text-[14px] font-bold transition-all duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(226,123,102,0.15)] hover:shadow-[0_10px_25px_rgba(226,123,102,0.25)] hover:-translate-y-[1px] active:translate-y-0"
             >
-              {isLoggingIn ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
+              {isLoggingIn ? (
+                <>
+                  <span className="inline-block w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin mr-1.5" />
+                  กำลังเข้าสู่ระบบ...
+                </>
+              ) : (
+                'เข้าสู่ระบบ'
+              )}
             </button>
-            <p className="text-center text-[13px] text-neutral-500">
+            
+            <p className="text-center text-[13px] text-neutral-400 mt-2">
               ยังไม่มีบัญชี?{' '}
               <a
                 href="#"
@@ -217,7 +227,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setActiveTab('register');
                   setLoginError('');
                 }}
-                className="text-peach-dark font-semibold hover:underline"
+                className="text-peach-dark font-bold hover:underline"
               >
                 สมัครสมาชิก
               </a>
@@ -228,9 +238,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Register Form */}
         {activeTab === 'register' && (
           <form onSubmit={handleRegisterSubmit} className="space-y-4">
-            <h2 className="text-[20px] font-bold text-[#3D2B1F] mb-5 text-center">สร้างบัญชีใหม่</h2>
+            <h2 className="text-[20px] font-bold text-neutral-800 mb-5 text-center tracking-tight">สร้างบัญชีใหม่</h2>
+            
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="regDisplayName" className="text-[13px] font-bold text-[#3D2B1F]">ชื่อที่แสดง</label>
+              <label htmlFor="regDisplayName" className="text-[13px] font-bold text-neutral-600 tracking-wide">ชื่อที่แสดง</label>
               <input
                 type="text"
                 id="regDisplayName"
@@ -239,11 +250,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 onChange={(e) => setRegDisplayName(e.target.value)}
                 required
                 maxLength={50}
-                className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                className="px-4 py-3 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
               />
             </div>
+            
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="regUsername" className="text-[13px] font-bold text-[#3D2B1F]">ชื่อผู้ใช้</label>
+              <label htmlFor="regUsername" className="text-[13px] font-bold text-neutral-600 tracking-wide">ชื่อผู้ใช้</label>
               <input
                 type="text"
                 id="regUsername"
@@ -251,11 +263,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 value={regUsername}
                 onChange={(e) => setRegUsername(e.target.value)}
                 required
-                className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                className="px-4 py-3 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
               />
             </div>
+            
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="regPassword" className="text-[13px] font-bold text-[#3D2B1F]">
+              <label htmlFor="regPassword" className="text-[13px] font-bold text-neutral-600 tracking-wide">
                 รหัสผ่าน (มากกว่า 8 ตัวอักษร)
               </label>
               <div className="relative flex items-center w-full">
@@ -267,20 +280,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onChange={(e) => setRegPassword(e.target.value)}
                   required
                   minLength={9}
-                  className="p-3 pr-11 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                  className="px-4 py-3 pr-12 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 bg-transparent border-none text-neutral-500 cursor-pointer p-1 rounded-full hover:text-peach-dark active:scale-90"
+                  className="absolute right-3.5 bg-transparent border-none text-neutral-400 cursor-pointer p-1 rounded-full hover:text-peach-dark active:scale-90 transition-colors"
                   aria-label="แสดงรหัสผ่าน"
                 >
                   {showPassword ? EYE_OFF_SVG : EYE_SVG}
                 </button>
               </div>
             </div>
+            
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="regConfirmPassword" className="text-[13px] font-bold text-[#3D2B1F]">ยืนยันรหัสผ่าน</label>
+              <label htmlFor="regConfirmPassword" className="text-[13px] font-bold text-neutral-600 tracking-wide">ยืนยันรหัสผ่าน</label>
               <div className="relative flex items-center w-full">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -290,12 +304,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onChange={(e) => setRegConfirmPassword(e.target.value)}
                   required
                   minLength={9}
-                  className="p-3 pr-11 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                  className="px-4 py-3 pr-12 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 bg-transparent border-none text-neutral-500 cursor-pointer p-1 rounded-full hover:text-peach-dark active:scale-90"
+                  className="absolute right-3.5 bg-transparent border-none text-neutral-400 cursor-pointer p-1 rounded-full hover:text-peach-dark active:scale-90 transition-colors"
                   aria-label="แสดงรหัสผ่าน"
                 >
                   {showPassword ? EYE_OFF_SVG : EYE_SVG}
@@ -304,7 +318,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
 
             {regError && (
-              <div className="bg-[#fdecea] border border-[#f5c6cb] text-[#c62828] rounded-[14px] p-3 text-[13px]">
+              <div className="bg-[#fdecea] border border-[#f5c6cb] text-[#c62828] rounded-2xl p-4 text-[13px] shadow-xs">
                 {regError}
               </div>
             )}
@@ -312,11 +326,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={isRegistering}
-              className="btn btn-primary w-full bg-gradient-to-r from-peach to-peach-dark text-white rounded-full py-3.5 text-[14px] font-semibold transition-all duration-250 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 shadow-[0_4px_14px_rgba(232,132,90,0.35)]"
+              className="w-full bg-gradient-to-r from-peach to-peach-dark text-white rounded-2xl py-3.5 text-[14px] font-bold transition-all duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 shadow-[0_6px_20px_rgba(226,123,102,0.15)] hover:shadow-[0_10px_25px_rgba(226,123,102,0.25)] hover:-translate-y-[1px] active:translate-y-0"
             >
-              {isRegistering ? 'กำลังสร้างบัญชี...' : 'สร้างบัญชี'}
+              {isRegistering ? (
+                <>
+                  <span className="inline-block w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin mr-1.5" />
+                  กำลังสร้างบัญชี...
+                </>
+              ) : (
+                'สร้างบัญชี'
+              )}
             </button>
-            <p className="text-center text-[13px] text-neutral-500">
+            
+            <p className="text-center text-[13px] text-neutral-400 mt-2">
               มีบัญชีอยู่แล้ว?{' '}
               <a
                 href="#"
@@ -325,7 +347,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setActiveTab('login');
                   setRegError('');
                 }}
-                className="text-peach-dark font-semibold hover:underline"
+                className="text-peach-dark font-bold hover:underline"
               >
                 เข้าสู่ระบบ
               </a>

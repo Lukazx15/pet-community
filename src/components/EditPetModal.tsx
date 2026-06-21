@@ -61,31 +61,31 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-[#3D2B1F]/45 backdrop-blur-[6px] z-[500] flex items-center justify-center p-4 animate-fade-in"
+      className="fixed inset-0 bg-neutral-900/30 backdrop-blur-md z-[500] flex items-center justify-center p-4 animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white rounded-[20px] shadow-[0_8px_40px_rgba(61,43,31,0.14)] p-9 w-full max-w-[560px] max-h-[90vh] overflow-y-auto relative animate-slide-up">
+      <div className="glass-panel bg-white/80 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.06)] p-8 w-full max-w-[540px] max-h-[90vh] overflow-y-auto relative animate-slide-up border border-white/60">
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 bg-cream-dark border-none rounded-full w-8 h-8 cursor-pointer text-[13px] text-neutral-500 flex items-center justify-center transition-all hover:bg-cream-border hover:text-[#3D2B1F]"
+          className="absolute top-4 right-4 bg-white/60 hover:bg-peach-light text-neutral-400 hover:text-peach-dark border border-cream-border rounded-full w-8 h-8 cursor-pointer text-[14px] flex items-center justify-center transition-all duration-300 shadow-xs"
           aria-label="ปิด"
         >
           ✕
         </button>
 
-        <h2 className="text-[20px] font-bold text-[#3D2B1F] mb-6 flex items-center gap-2 justify-center">
+        <h2 className="text-[20px] font-bold text-neutral-800 mb-6 flex items-center gap-2 justify-center tracking-tight">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="w-5 h-5 stroke-current"
+            className="w-5 h-5 stroke-current text-peach-dark"
           >
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
             <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
@@ -96,7 +96,7 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="editPetName" className="text-[13px] font-bold text-[#3D2B1F]">ชื่อสัตว์เลี้ยง</label>
+              <label htmlFor="editPetName" className="text-[13px] font-bold text-neutral-600 tracking-wide">ชื่อสัตว์เลี้ยง</label>
               <input
                 type="text"
                 id="editPetName"
@@ -104,18 +104,18 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
                 onChange={(e) => setPetName(e.target.value)}
                 maxLength={50}
                 required
-                className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                className="px-4 py-3 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="editPetType" className="text-[13px] font-bold text-[#3D2B1F]">ประเภท</label>
+              <label htmlFor="editPetType" className="text-[13px] font-bold text-neutral-600 tracking-wide">ประเภท</label>
               <select
                 id="editPetType"
                 value={petType}
                 onChange={(e) => setPetType(e.target.value)}
                 required
-                className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                className="px-4 py-3 border border-cream-border rounded-2xl bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring cursor-pointer shadow-xs"
               >
                 <option value="สุนัข">สุนัข</option>
                 <option value="แมว">แมว</option>
@@ -125,7 +125,7 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="editOwnerName" className="text-[13px] font-bold text-[#3D2B1F]">ชื่อเจ้าของ</label>
+              <label htmlFor="editOwnerName" className="text-[13px] font-bold text-neutral-600 tracking-wide">ชื่อเจ้าของ</label>
               <input
                 type="text"
                 id="editOwnerName"
@@ -133,24 +133,24 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
                 onChange={(e) => setOwnerName(e.target.value)}
                 maxLength={50}
                 required
-                className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                className="px-4 py-3 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="editZone" className="text-[13px] font-bold text-[#3D2B1F]">โซน / ที่อยู่</label>
+              <label htmlFor="editZone" className="text-[13px] font-bold text-neutral-600 tracking-wide">โซน / ที่อยู่</label>
               <input
                 type="text"
                 id="editZone"
                 value={zone}
                 onChange={(e) => setZone(e.target.value)}
                 required
-                className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                className="px-4 py-3 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
               />
             </div>
 
             <div className="flex flex-col gap-1.5 md:col-span-2">
-              <label htmlFor="editPhone" className="text-[13px] font-bold text-[#3D2B1F]">เบอร์ติดต่อ</label>
+              <label htmlFor="editPhone" className="text-[13px] font-bold text-neutral-600 tracking-wide">เบอร์ติดต่อ</label>
               <input
                 type="tel"
                 id="editPhone"
@@ -158,23 +158,23 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
                 onChange={(e) => setPhone(e.target.value)}
                 pattern="[0-9]{9,10}"
                 required
-                className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring"
+                className="px-4 py-3 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
               />
             </div>
 
             <div className="flex flex-col gap-1.5 md:col-span-2">
-              <label htmlFor="editDescription" className="text-[13px] font-bold text-[#3D2B1F]">รายละเอียด</label>
+              <label htmlFor="editDescription" className="text-[13px] font-bold text-neutral-600 tracking-wide">รายละเอียด</label>
               <textarea
                 id="editDescription"
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring resize-y min-h-[80px]"
+                className="px-4 py-3 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring resize-y min-h-[80px] placeholder-neutral-400/70 shadow-xs"
               />
             </div>
 
             <div className="flex flex-col gap-1.5 md:col-span-2">
-              <label htmlFor="editPetImage" className="text-[13px] font-bold text-[#3D2B1F]">เปลี่ยนรูปภาพ (ไม่บังคับ)</label>
+              <label htmlFor="editPetImage" className="text-[13px] font-bold text-neutral-600 tracking-wide">เปลี่ยนรูปภาพ (ไม่บังคับ)</label>
               <input
                 type="file"
                 id="editPetImage"
@@ -184,13 +184,13 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
                     setSelectedFile(e.target.files[0]);
                   }
                 }}
-                className="p-3 border border-cream-border rounded-[14px] bg-[#FFFCF9] text-[14px] text-[#3D2B1F] w-full input-focus-ring file:mr-4 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[13px] file:font-semibold file:bg-peach-light file:text-peach-dark hover:file:bg-peach/30"
+                className="px-4 py-3 border border-cream-border rounded-2xl bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring file:mr-4 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-[12px] file:font-bold file:bg-peach-light file:text-peach-dark hover:file:bg-peach/25 file:transition-colors file:cursor-pointer shadow-xs"
               />
             </div>
           </div>
 
           {errorMsg && (
-            <div className="bg-[#fdecea] border border-[#f5c6cb] text-[#c62828] rounded-[14px] p-3 text-[13px]">
+            <div className="bg-[#fdecea] border border-[#f5c6cb] text-[#c62828] rounded-2xl p-4 text-[13px] shadow-xs">
               {errorMsg}
             </div>
           )}
@@ -198,9 +198,16 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="btn btn-primary w-full bg-gradient-to-r from-peach to-peach-dark text-white rounded-full py-3.5 text-[14px] font-semibold transition-all duration-250 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 mt-3"
+            className="w-full bg-gradient-to-r from-peach to-peach-dark text-white rounded-2xl py-3.5 text-[14px] font-bold transition-all duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 mt-3 shadow-[0_6px_20px_rgba(226,123,102,0.15)] hover:shadow-[0_10px_25px_rgba(226,123,102,0.25)] hover:-translate-y-[1px] active:translate-y-0"
           >
-            {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
+            {isSubmitting ? (
+              <>
+                <span className="inline-block w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin mr-1.5" />
+                กำลังบันทึก...
+              </>
+            ) : (
+              'บันทึกการแก้ไข'
+            )}
           </button>
         </form>
       </div>

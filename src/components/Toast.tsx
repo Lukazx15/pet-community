@@ -14,18 +14,36 @@ export const Toast: React.FC<ToastProps> = ({ message, type, onClose }) => {
     return () => clearTimeout(timer);
   }, [onClose]);
 
-  const bgClass =
-    type === 'success'
-      ? 'bg-[#2e7d32]'
-      : type === 'error'
-      ? 'bg-[#c62828]'
-      : 'bg-[#3D2B1F]';
+  const styleConfig = {
+    success: {
+      bg: 'bg-[#ECFDF5] border-[#D1FAE5] text-[#065F46]',
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 text-emerald-500 shrink-0"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      )
+    },
+    error: {
+      bg: 'bg-[#FDF2F2] border-[#FDE8E8] text-[#9B1C1C]',
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 text-red-500 shrink-0"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+      )
+    },
+    default: {
+      bg: 'bg-[#F9FAFB] border-[#E5E7EB] text-[#374151]',
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 text-gray-500 shrink-0"><path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      )
+    }
+  };
+
+  const currentStyle = styleConfig[type] || styleConfig.default;
 
   return (
     <div
-      className={`fixed bottom-7 right-7 text-white px-5 py-3.5 rounded-[14px] text-[14px] font-medium shadow-2xl z-[1000] animate-toast-in max-w-[320px] ${bgClass}`}
+      className={`fixed bottom-7 right-7 px-5 py-4 rounded-[20px] text-[14px] font-bold shadow-[0_10px_30px_rgba(0,0,0,0.05)] border z-[1000] animate-toast-in max-w-[340px] flex items-center gap-3 backdrop-blur-md ${currentStyle.bg}`}
     >
-      {message}
+      {currentStyle.icon}
+      <span className="leading-tight">{message}</span>
     </div>
   );
 };
+
