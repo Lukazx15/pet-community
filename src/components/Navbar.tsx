@@ -41,35 +41,35 @@ export const Navbar: React.FC<NavbarProps> = ({
       </button>
 
       {/* ── Col 2: Search bar (perfectly centered) ── */}
-      {currentView === 'dataView' ? (
-        <div className="w-full search-bar-wrapper">
-          <div className="relative group">
-            <span className="search-icon absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-            </span>
-            <input
-              type="text"
-              id="navbar-search"
-              placeholder="ค้นหาสัตว์เลี้ยง โซน หรือเจ้าของ..."
-              value={searchTerm}
-              onChange={(e) => onSearchChange(e.target.value)}
-              className="navbar-search-input w-full pl-10 pr-10 py-2.5 rounded-full border border-cream-border bg-cream-dark/70 text-[14px] text-neutral-800 focus:outline-none transition-all placeholder-neutral-400 font-prompt"
-            />
-            {searchTerm && (
-              <button
-                onClick={() => onSearchChange('')}
-                className="search-clear-btn absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-neutral-200 hover:bg-neutral-300 flex items-center justify-center text-neutral-600 text-[11px]"
-              >
-                ✕
-              </button>
-            )}
-          </div>
+      <div className={`w-full transition-all duration-300 ease-out origin-center ${
+        currentView === 'dataView'
+          ? 'opacity-100 scale-100 translate-y-0'
+          : 'opacity-0 scale-95 -translate-y-2 pointer-events-none'
+      }`}>
+        <div className="relative group">
+          <span className="search-icon absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="navbar-search"
+            placeholder="ค้นหาสัตว์เลี้ยง โซน หรือเจ้าของ..."
+            value={searchTerm}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="navbar-search-input w-full pl-10 pr-10 py-2.5 rounded-full border border-cream-border bg-cream-dark/70 text-[14px] text-neutral-800 focus:outline-none transition-all placeholder-neutral-400 font-prompt"
+          />
+          {searchTerm && (
+            <button
+              onClick={() => onSearchChange('')}
+              className="search-clear-btn absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-neutral-200 hover:bg-neutral-300 flex items-center justify-center text-neutral-600 text-[11px]"
+            >
+              ✕
+            </button>
+          )}
         </div>
-      ) : (
-        <div />
-      )}
+      </div>
 
       {/* ── Col 3: Actions (right-aligned) ────────── */}
       <div className="flex items-center gap-2 justify-self-end">

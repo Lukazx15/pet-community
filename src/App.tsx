@@ -137,7 +137,7 @@ export default function App() {
         />
 
         {currentView === 'dataView' ? (
-          <>
+          <div className="animate-fade-in">
             {/* ── HERO ─────────────────────────────────── */}
             <header className="relative text-center py-10 px-4 max-w-2xl mx-auto hero-section overflow-hidden">
               {/* Floating paw particles */}
@@ -290,7 +290,7 @@ export default function App() {
                 </>
               )}
             </main>
-          </>
+          </div>
 
         ) : (
           /* ── FORM VIEW ─────────────────────────────── */
