@@ -1,16 +1,19 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Set security-related HTTP headers via Helmet
+  app.use(helmet());
 
   // Enable CORS for the frontend
   const allowedOrigins = [
     'http://localhost:5500',
     'http://127.0.0.1:5500',
     'http://localhost:3000',
-    'null',
   ];
   if (process.env.FRONTEND_URL) {
     // Allows Vercel-deployed frontend domain or any other custom domain
