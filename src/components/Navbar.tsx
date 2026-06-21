@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { User } from '../utils/api';
 
 interface NavbarProps {
@@ -23,12 +23,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <nav className="glass-panel sticky top-0 z-[200] px-4 md:px-6 h-[68px] flex items-center gap-3 shadow-[0_1px_0_rgba(0,0,0,0.06),0_4px_20px_rgba(0,0,0,0.04)] border-b border-white/60">
+    <nav className="glass-panel sticky top-0 z-[200] px-4 md:px-6 h-[68px] flex items-center shadow-[0_1px_0_rgba(0,0,0,0.06),0_4px_20px_rgba(0,0,0,0.04)] border-b border-white/60 relative">
 
       {/* ── Brand ───────────────────────────────── */}
       <button
         onClick={() => setCurrentView('dataView')}
-        className="flex items-center gap-2.5 shrink-0 group"
+        className="flex items-center gap-2.5 shrink-0 group z-10"
       >
         <div className="w-9 h-9 rounded-xl overflow-hidden border border-peach/20 shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3 bg-peach-light flex items-center justify-center">
           <img src="/Logo_pet.webp" alt="MINI HOUSE" className="w-full h-full object-cover" />
@@ -38,33 +38,37 @@ export const Navbar: React.FC<NavbarProps> = ({
         </span>
       </button>
 
-      {/* ── Search bar (Pinterest-style center) ─── */}
+      {/* ── Search bar — absolutely centered ─── */}
       {currentView === 'dataView' && (
-        <div className="flex-1 max-w-[540px] mx-auto relative group">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 group-focus-within:text-peach-dark transition-colors pointer-events-none">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-          </span>
-          <input
-            type="text"
-            id="navbar-search"
-            placeholder="ค้นหาสัตว์เลี้ยง โซน หรือเจ้าของ..."
-            value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-full border border-cream-border bg-cream-dark/70 text-[14px] text-neutral-800 focus:outline-none focus:border-peach focus:bg-white focus:shadow-[0_0_0_3px_rgba(217,98,74,0.12)] transition-all placeholder-neutral-400 shadow-inner font-prompt"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => onSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-neutral-200 hover:bg-neutral-300 flex items-center justify-center text-neutral-600 transition-colors text-[11px]"
-            >
-              ✕
-            </button>
-          )}
+        <div
+          className="absolute left-1/2 -translate-x-1/2 w-full max-w-[500px] px-2 search-bar-wrapper"
+          style={{ pointerEvents: 'auto' }}
+        >
+          <div className="relative group">
+            <span className="search-icon absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="navbar-search"
+              placeholder="ค้นหาสัตว์เลี้ยง โซน หรือเจ้าของ..."
+              value={searchTerm}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="navbar-search-input w-full pl-10 pr-10 py-2.5 rounded-full border border-cream-border bg-cream-dark/70 text-[14px] text-neutral-800 focus:outline-none transition-all placeholder-neutral-400 font-prompt"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="search-clear-btn absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-neutral-200 hover:bg-neutral-300 flex items-center justify-center text-neutral-600 text-[11px]"
+              >
+                ✕
+              </button>
+            )}
+          </div>
         </div>
       )}
-      {currentView !== 'dataView' && <div className="flex-1" />}
 
       {/* ── Right side actions ──────────────────── */}
       <div className="flex items-center gap-2 shrink-0">

@@ -139,14 +139,37 @@ export default function App() {
         {currentView === 'dataView' ? (
           <>
             {/* ── HERO ─────────────────────────────────── */}
-            <header className="relative text-center py-10 px-4 max-w-2xl mx-auto">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-peach-light text-peach-dark text-[11.5px] font-bold tracking-widest uppercase mb-3 border border-peach/15 shadow-sm">
+            <header className="relative text-center py-10 px-4 max-w-2xl mx-auto hero-section overflow-hidden">
+              {/* Floating paw particles */}
+              {[
+                { left: '8%',  delay: '0s',    dur: '7s'  },
+                { left: '22%', delay: '1.3s',  dur: '9s'  },
+                { left: '38%', delay: '2.5s',  dur: '6s'  },
+                { left: '55%', delay: '0.8s',  dur: '8s'  },
+                { left: '72%', delay: '3.2s',  dur: '7.5s'},
+                { left: '88%', delay: '1.8s',  dur: '10s' },
+              ].map((p, i) => (
+                <span
+                  key={i}
+                  className="paw-particle"
+                  style={{
+                    left: p.left,
+                    bottom: '-10px',
+                    ['--delay' as any]: p.delay,
+                    ['--duration' as any]: p.dur,
+                  }}
+                >
+                  🐾
+                </span>
+              ))}
+
+              <span className="hero-badge inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-peach-light text-peach-dark text-[11.5px] font-bold tracking-widest uppercase mb-3 border border-peach/15 shadow-sm">
                 🐾 Community Hub
               </span>
-              <h1 className="text-[28px] md:text-[40px] font-black leading-tight tracking-tight mb-2 bg-gradient-to-r from-peach-dark via-pastel-purple-dark to-indigo-500 bg-clip-text text-transparent">
+              <h1 className="hero-title text-[28px] md:text-[40px] font-black leading-tight tracking-tight mb-2 bg-gradient-to-r from-peach-dark via-pastel-purple-dark to-indigo-500 bg-clip-text text-transparent">
                 ฐานข้อมูลสัตว์เลี้ยงในชุมชน
               </h1>
-              <p className="text-neutral-500 text-[14px] md:text-[15px] leading-relaxed">
+              <p className="hero-subtitle text-neutral-500 text-[14px] md:text-[15px] leading-relaxed">
                 ค้นหารายชื่อ หรือขึ้นทะเบียนสัตว์เลี้ยงของคุณเพื่อการดูแลและความปลอดภัยร่วมกัน
               </p>
             </header>
