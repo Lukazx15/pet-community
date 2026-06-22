@@ -1,15 +1,44 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { User } from '../utils/api';
+import { ViewType, AuthTab } from '../types';
 
 interface NavbarProps {
-  currentView: 'dataView' | 'formView';
-  setCurrentView: (view: 'dataView' | 'formView') => void;
+  currentView: ViewType;
+  setCurrentView: (view: ViewType) => void;
   user: User | null;
-  onOpenAuth: (tab: 'login' | 'register') => void;
+  onOpenAuth: (tab: AuthTab) => void;
   onLogout: () => void;
   searchTerm: string;
   onSearchChange: (val: string) => void;
 }
+
+// ── Icon helpers ──────────────────────────────────────────────────────────────
+
+const SearchIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </svg>
+);
+
+const BackIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+  </svg>
+);
+
+const PlusIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+);
+
+const LogoutIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>
+);
+
+// ── Component ─────────────────────────────────────────────────────────────────
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentView,
@@ -20,14 +49,16 @@ export const Navbar: React.FC<NavbarProps> = ({
   searchTerm,
   onSearchChange,
 }) => {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [_menuOpen, setMenuOpen] = useState(false); // reserved for future mobile menu
+
+  const isFormView = currentView === 'formView';
 
   return (
-    <nav className="glass-panel sticky top-0 z-[200] px-4 md:px-6 h-[68px] shadow-[0_1px_0_rgba(0,0,0,0.06),0_4px_20px_rgba(0,0,0,0.04)] border-b border-white/60"
+    <nav
+      className="glass-panel sticky top-0 z-[200] px-4 md:px-6 h-[68px] shadow-[0_1px_0_rgba(0,0,0,0.06),0_4px_20px_rgba(0,0,0,0.04)] border-b border-white/60"
       style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', alignItems: 'center', gap: '12px' }}
     >
-
-      {/* ── Col 1: Brand (left-aligned) ───────────── */}
+      {/* ── Col 1: Brand ───────────────────────────────────────────────── */}
       <button
         onClick={() => setCurrentView('dataView')}
         className="flex items-center gap-2.5 shrink-0 group justify-self-start"
@@ -40,17 +71,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         </span>
       </button>
 
-      {/* ── Col 2: Search bar (perfectly centered) ── */}
+      {/* ── Col 2: Search bar ──────────────────────────────────────────── */}
       <div className={`w-full transition-all duration-300 ease-out origin-center ${
-        currentView === 'dataView'
-          ? 'opacity-100 scale-100 translate-y-0'
-          : 'opacity-0 scale-95 -translate-y-2 pointer-events-none'
+        isFormView ? 'opacity-0 scale-95 -translate-y-2 pointer-events-none' : 'opacity-100 scale-100 translate-y-0'
       }`}>
         <div className="relative group">
           <span className="search-icon absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
+            <SearchIcon />
           </span>
           <input
             type="text"
@@ -71,33 +98,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* ── Col 3: Actions (right-aligned) ────────── */}
+      {/* ── Col 3: Actions ─────────────────────────────────────────────── */}
       <div className="flex items-center gap-2 justify-self-end">
 
-        {/* Add pet button */}
+        {/* Add / Back button */}
         <button
-          onClick={() => setCurrentView(currentView === 'formView' ? 'dataView' : 'formView')}
+          onClick={() => setCurrentView(isFormView ? 'dataView' : 'formView')}
           className={`hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-300 border cursor-pointer ${
-            currentView === 'formView'
+            isFormView
               ? 'bg-neutral-100 text-neutral-600 border-neutral-200 hover:bg-neutral-200'
               : 'bg-peach-dark text-white border-transparent hover:bg-peach-mid shadow-[0_4px_12px_rgba(217,98,74,0.35)] hover:-translate-y-[1px] active:translate-y-0'
           }`}
         >
-          {currentView === 'formView' ? (
-            <>
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
-                <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
-              </svg>
-              กลับ
-            </>
-          ) : (
-            <>
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
-                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-              ลงทะเบียนสัตว์
-            </>
-          )}
+          {isFormView ? <><BackIcon /> กลับ</> : <><PlusIcon /> ลงทะเบียนสัตว์</>}
         </button>
 
         {/* Auth section */}
@@ -137,9 +150,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="w-8 h-8 rounded-full bg-transparent text-neutral-400 hover:text-red-500 hover:bg-red-50 border border-transparent hover:border-red-200 flex items-center justify-center transition-all cursor-pointer"
               title="ออกจากระบบ"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-              </svg>
+              <LogoutIcon />
             </button>
           </div>
         )}

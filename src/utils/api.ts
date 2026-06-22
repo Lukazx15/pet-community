@@ -1,36 +1,19 @@
-export interface User {
-  id: string;
-  username: string;
-  displayName: string;
-  role: 'user' | 'admin';
-}
+export type { User, Pet, AuthResponse } from '../types';
 
-export interface Pet {
-  id: string;
-  petName: string;
-  petType: string;
-  ownerName: string;
-  zone: string;
-  phone: string;
-  description?: string;
-  imageUrl?: string;
-  userId?: string;
-}
+// ─── Base URL ────────────────────────────────────────────────────────────────
 
-export interface AuthResponse {
-  access_token: string;
-  user: User;
-}
+export const API_BASE =
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:3001'
+    : 'https://pet-community-gek4.onrender.com';
 
-export const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? 'http://localhost:3001'
-  : 'https://pet-community-gek4.onrender.com';
+// ─── Auth helpers ─────────────────────────────────────────────────────────────
 
 export function getToken(): string | null {
   return localStorage.getItem('pet_token');
 }
 
-export function getUser(): User | null {
+export function getUser(): import('../types').User | null {
   try {
     return JSON.parse(localStorage.getItem('pet_user') || 'null');
   } catch {
@@ -38,7 +21,7 @@ export function getUser(): User | null {
   }
 }
 
-export function saveAuth(data: AuthResponse): void {
+export function saveAuth(data: import('../types').AuthResponse): void {
   localStorage.setItem('pet_token', data.access_token);
   localStorage.setItem('pet_user', JSON.stringify(data.user));
 }
@@ -48,10 +31,20 @@ export function clearAuth(): void {
   localStorage.removeItem('pet_user');
 }
 
-export function authHeaders(): Record<string, string> {
+function authHeaders(): Record<string, string> {
   const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
+
+// ─── Error helper ─────────────────────────────────────────────────────────────
+
+export function getErrorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (typeof err === 'string') return err;
+  return 'เกิดข้อผิดพลาด';
+}
+
+// ─── Core fetch wrapper ───────────────────────────────────────────────────────
 
 export async function apiCall<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -66,11 +59,14 @@ export async function apiCall<T>(path: string, options: RequestInit = {}): Promi
   const body = contentType.includes('application/json') ? await res.json() : null;
 
   if (!res.ok) {
-    const msg =
-      body?.message ??
-      (Array.isArray(body?.message) ? body.message.join(', ') : null) ??
-      `HTTP ${res.status}`;
-    throw new Error(Array.isArray(msg) ? msg.join(', ') : msg);
+    // body.message may be a string or an array of strings (class-validator)
+    const rawMsg = body?.message;
+    const msg = Array.isArray(rawMsg)
+      ? rawMsg.join(', ')
+      : typeof rawMsg === 'string'
+        ? rawMsg
+        : `HTTP ${res.status}`;
+    throw new Error(msg);
   }
 
   return body as T;

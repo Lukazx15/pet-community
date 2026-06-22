@@ -1,0 +1,45 @@
+// ─── Domain Models ───────────────────────────────────────────────────────────
+
+export interface User {
+  id: string;
+  username: string;
+  displayName: string;
+  role: 'user' | 'admin';
+}
+
+export interface Pet {
+  id: string;
+  petName: string;
+  petType: string;
+  ownerName: string;
+  zone: string;
+  phone: string;
+  description?: string;
+  imageUrl?: string;
+  userId?: string;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  user: User;
+}
+
+// ─── UI Types ────────────────────────────────────────────────────────────────
+
+export type ToastType = 'success' | 'error' | 'default';
+
+export type ViewType = 'dataView' | 'formView';
+
+export type AuthTab = 'login' | 'register';
+
+// ─── Shared Constants ────────────────────────────────────────────────────────
+
+export const PET_TYPE_OPTIONS = ['สุนัข', 'แมว', 'นก', 'อื่นๆ'] as const;
+
+export const FILTER_TABS = [
+  { id: 'all',   label: 'ทั้งหมด', emoji: '✨' },
+  { id: 'สุนัข', label: 'สุนัข',   emoji: '🐶' },
+  { id: 'แมว',   label: 'แมว',     emoji: '🐱' },
+  { id: 'นก',    label: 'นก',      emoji: '🦜' },
+  { id: 'อื่นๆ', label: 'อื่นๆ',   emoji: '🐹' },
+] as const;

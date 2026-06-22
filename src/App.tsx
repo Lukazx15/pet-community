@@ -5,127 +5,93 @@ import { PetForm } from './components/PetForm';
 import { AuthModal } from './components/AuthModal';
 import { EditPetModal } from './components/EditPetModal';
 import { Toast } from './components/Toast';
-import { Pet, User, apiCall, getUser, clearAuth } from './utils/api';
+import { usePets } from './hooks/usePets';
+import { getUser, clearAuth } from './utils/api';
+import { User, Pet, AuthResponse, ToastType, ViewType, AuthTab, FILTER_TABS } from './types';
 
-const FILTER_TABS = [
-  { id: 'all',   label: 'ทั้งหมด', emoji: '✨' },
-  { id: 'สุนัข', label: 'สุนัข',   emoji: '🐶' },
-  { id: 'แมว',   label: 'แมว',     emoji: '🐱' },
-  { id: 'นก',    label: 'นก',      emoji: '🦜' },
-  { id: 'อื่นๆ', label: 'อื่นๆ',   emoji: '🐹' },
+const PAW_PARTICLES = [
+  { left: '8%',  delay: '0s',    dur: '7s'   },
+  { left: '22%', delay: '1.3s',  dur: '9s'   },
+  { left: '38%', delay: '2.5s',  dur: '6s'   },
+  { left: '55%', delay: '0.8s',  dur: '8s'   },
+  { left: '72%', delay: '3.2s',  dur: '7.5s' },
+  { left: '88%', delay: '1.8s',  dur: '10s'  },
 ];
 
 export default function App() {
-  // Views & Modals state
-  const [currentView, setCurrentView] = useState<'dataView' | 'formView'>('dataView');
+  // ── View & Modal state ──────────────────────────────────────────────────────
+  const [currentView, setCurrentView] = useState<ViewType>('dataView');
   const [user, setUser] = useState<User | null>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
+  const [authTab, setAuthTab] = useState<AuthTab>('login');
   const [editingPet, setEditingPet] = useState<Pet | null>(null);
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'default' } | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
 
-  // Pets logic state
-  const [pets, setPets] = useState<Pet[]>([]);
-  const [totalCount, setTotalCount] = useState<number>(0);
-  const [page, setPage] = useState<number>(1);
-  const [limit] = useState<number>(12);
-  const [hasMore, setHasMore] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  const [petTypeFilter, setPetTypeFilter] = useState<string>('all');
+  // ── Pets logic (extracted to hook) ─────────────────────────────────────────
+  const {
+    pets,
+    totalCount,
+    page,
+    hasMore,
+    isLoading,
+    searchTerm,
+    petTypeFilter,
+    setSearchTerm,
+    setPetTypeFilter,
+    setPage,
+    handleDeletePet,
+    refetch,
+    toastError,
+    clearToastError,
+  } = usePets();
 
-  // Debounce search
-  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
+  // Show API errors from the hook as toasts
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearchTerm(searchTerm), 350);
-    return () => clearTimeout(t);
-  }, [searchTerm]);
+    if (toastError) {
+      showToast(toastError, 'error');
+      clearToastError();
+    }
+  }, [toastError]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Load saved user
+  // Load saved user on mount
   useEffect(() => {
     const localUser = getUser();
     if (localUser) setUser(localUser);
   }, []);
 
-  // Re-fetch on filter/search change
-  useEffect(() => {
-    setPage(1);
-    fetchPets(1, true);
-  }, [petTypeFilter, debouncedSearchTerm]);
-
-  useEffect(() => {
-    if (page > 1) fetchPets(page, false);
-  }, [page]);
-
-  const fetchPets = async (targetPage: number, replace: boolean) => {
-    if (isLoading) return;
-    setIsLoading(true);
-    try {
-      const params = new URLSearchParams({
-        page: String(targetPage),
-        limit: String(limit),
-        type: petTypeFilter,
-        ...(debouncedSearchTerm ? { search: debouncedSearchTerm } : {}),
-      });
-      const response = await apiCall<{ data: Pet[]; meta: { hasMore: boolean; total: number } }>(
-        `/pets?${params}`
-      );
-      if (replace) setPets(response.data);
-      else setPets((prev) => [...prev, ...response.data]);
-      setHasMore(response.meta.hasMore);
-      setTotalCount(response.meta.total);
-    } catch (err: any) {
-      showToast(err.message || 'ไม่สามารถโหลดข้อมูลสัตว์เลี้ยงได้', 'error');
-    } finally {
-      setIsLoading(false);
-    }
+  // ── Helpers ─────────────────────────────────────────────────────────────────
+  const showToast = (message: string, type: ToastType = 'default') => {
+    setToast({ message, type });
   };
 
-  const showToast = (message: string, type: 'success' | 'error' | 'default' = 'default') => {
-    setToast({ message, type });
+  const handleOpenAuth = (tab: AuthTab) => {
+    setAuthTab(tab);
+    setIsAuthOpen(true);
   };
 
   const handleLogout = () => {
     clearAuth();
     setUser(null);
     showToast('ออกจากระบบเรียบร้อย', 'default');
-    setPage(1);
-    fetchPets(1, true);
+    refetch();
   };
 
-  const handleDeletePet = async (id: string) => {
-    if (!window.confirm('ยืนยันการลบ? การกระทำนี้ไม่สามารถย้อนกลับได้')) return;
-    try {
-      await apiCall(`/pets/${id}`, { method: 'DELETE' });
-      setPets((prev) => prev.filter((p) => p.id !== id));
-      setTotalCount((prev) => Math.max(0, prev - 1));
-      showToast('ลบข้อมูลสัตว์เลี้ยงเรียบร้อย', 'success');
-    } catch (err: any) {
-      showToast(err.message || 'ลบไม่สำเร็จ', 'error');
-    }
-  };
-
-  const handleOpenAuth = (tab: 'login' | 'register') => {
-    setAuthTab(tab);
-    setIsAuthOpen(true);
-  };
-
-  const handleAuthSuccess = (data: any) => {
+  const handleAuthSuccess = (data: AuthResponse) => {
     setUser(data.user);
     showToast(`ยินดีต้อนรับ, ${data.user.displayName}!`, 'success');
-    setPage(1);
-    fetchPets(1, true);
+    refetch();
   };
 
+  // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <div className="relative min-h-screen bg-cream font-prompt text-neutral-800 overflow-x-hidden">
 
-      {/* Subtle ambient glow blobs */}
+      {/* Ambient glow blobs */}
       <div className="pointer-events-none fixed top-[-15%] left-[-12%] w-[550px] h-[550px] rounded-full bg-gradient-to-tr from-peach-light to-pastel-purple opacity-40 blur-[130px] animate-pulse-slow z-0" />
       <div className="pointer-events-none fixed bottom-[10%] right-[-12%] w-[600px] h-[600px] rounded-full bg-gradient-to-bl from-pastel-blue to-pastel-pink opacity-30 blur-[150px] animate-pulse-slow z-0" />
 
       <div className="relative z-10">
-        {/* ── NAVBAR ─────────────────────────────────── */}
+        {/* ── NAVBAR ─────────────────────────────────────────────────────── */}
         <Navbar
           currentView={currentView}
           setCurrentView={setCurrentView}
@@ -138,17 +104,10 @@ export default function App() {
 
         {currentView === 'dataView' ? (
           <div className="animate-fade-in">
-            {/* ── HERO ─────────────────────────────────── */}
+            {/* ── HERO ───────────────────────────────────────────────────── */}
             <header className="relative text-center py-10 px-4 max-w-2xl mx-auto hero-section overflow-hidden">
               {/* Floating paw particles */}
-              {[
-                { left: '8%',  delay: '0s',    dur: '7s'  },
-                { left: '22%', delay: '1.3s',  dur: '9s'  },
-                { left: '38%', delay: '2.5s',  dur: '6s'  },
-                { left: '55%', delay: '0.8s',  dur: '8s'  },
-                { left: '72%', delay: '3.2s',  dur: '7.5s'},
-                { left: '88%', delay: '1.8s',  dur: '10s' },
-              ].map((p, i) => (
+              {PAW_PARTICLES.map((p, i) => (
                 <span
                   key={i}
                   className="paw-particle"
@@ -174,7 +133,7 @@ export default function App() {
               </p>
             </header>
 
-            {/* ── FILTER CHIPS + COUNT ─────────────────── */}
+            {/* ── FILTER CHIPS + COUNT ────────────────────────────────────── */}
             <div className="sticky top-[68px] z-50 bg-cream/80 backdrop-blur-xl border-b border-cream-border/60 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
               <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar">
                 <div className="flex items-center gap-2 shrink-0">
@@ -204,11 +163,10 @@ export default function App() {
               </div>
             </div>
 
-            {/* ── MASONRY GRID ─────────────────────────── */}
+            {/* ── MASONRY GRID ────────────────────────────────────────────── */}
             <main className="max-w-[1400px] mx-auto px-4 md:px-6 pt-6 pb-20 animate-fade-slide">
-
               {isLoading && pets.length === 0 ? (
-                /* Skeleton masonry */
+                /* Skeleton */
                 <div className="masonry-grid">
                   {Array.from({ length: 10 }).map((_, idx) => (
                     <div
@@ -293,15 +251,14 @@ export default function App() {
           </div>
 
         ) : (
-          /* ── FORM VIEW ─────────────────────────────── */
+          /* ── FORM VIEW ───────────────────────────────────────────────── */
           <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-8 animate-fade-slide">
             <PetForm
               isLoggedIn={!!user}
               onOpenAuth={() => handleOpenAuth('login')}
               onSuccess={() => {
                 setCurrentView('dataView');
-                setPage(1);
-                fetchPets(1, true);
+                refetch();
               }}
               onShowToast={showToast}
             />
@@ -309,7 +266,7 @@ export default function App() {
         )}
       </div>
 
-      {/* Modals */}
+      {/* ── MODALS ───────────────────────────────────────────────────────── */}
       {isAuthOpen && (
         <AuthModal
           initialTab={authTab}
@@ -322,7 +279,7 @@ export default function App() {
         <EditPetModal
           pet={editingPet}
           onClose={() => setEditingPet(null)}
-          onSuccess={() => { setPage(1); fetchPets(1, true); }}
+          onSuccess={() => { refetch(); }}
           onShowToast={showToast}
         />
       )}
