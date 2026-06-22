@@ -31,7 +31,28 @@ export function clearAuth(): void {
   localStorage.removeItem('pet_user');
 }
 
-function authHeaders(): Record<string, string> {
+/**
+ * Checks if the target path/URL is on the same origin as the API_BASE.
+ * This prevents leaking JWT tokens to third-party endpoints.
+ */
+function isSameOrigin(path: string): boolean {
+  if (path.startsWith('/') || path.startsWith('./') || path.startsWith('../')) {
+    return true;
+  }
+  try {
+    const targetUrl = new URL(path, API_BASE);
+    const baseUrl = new URL(API_BASE);
+    return targetUrl.origin === baseUrl.origin;
+  } catch {
+    return false;
+  }
+}
+
+function authHeaders(path: string): Record<string, string> {
+  // Only attach authorization header if target endpoint is on the same origin (secure)
+  if (!isSameOrigin(path)) {
+    return {};
+  }
   const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -47,13 +68,25 @@ export function getErrorMessage(err: unknown): string {
 // ─── Core fetch wrapper ───────────────────────────────────────────────────────
 
 export async function apiCall<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers: Record<string, string> = {
+    // Enforce preflight check to defend against basic CSRF
+    'X-Requested-With': 'XMLHttpRequest',
+    ...authHeaders(path),
+    ...(options.headers as Record<string, string> || {}),
+  };
+
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
-    headers: {
-      ...authHeaders(),
-      ...(options.headers as Record<string, string> || {}),
-    },
+    headers,
   });
+
+  // Handle unauthorized / expired tokens by clearing local session automatically
+  if (res.status === 401) {
+    clearAuth();
+    // Dispatch a custom event to notify App.tsx if it wants to respond to session expiry
+    window.dispatchEvent(new CustomEvent('auth_session_expired'));
+    throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+  }
 
   const contentType = res.headers.get('content-type') || '';
   const body = contentType.includes('application/json') ? await res.json() : null;

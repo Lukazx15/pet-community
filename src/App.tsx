@@ -58,10 +58,18 @@ export default function App() {
     }
   }, [toastError]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Load saved user on mount
+  // Load saved user on mount & listen to session expiry
   useEffect(() => {
     const localUser = getUser();
     if (localUser) setUser(localUser);
+
+    const handleSessionExpired = () => {
+      setUser(null);
+      setCurrentView('dataView');
+      showToast('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่', 'error');
+    };
+    window.addEventListener('auth_session_expired', handleSessionExpired);
+    return () => window.removeEventListener('auth_session_expired', handleSessionExpired);
   }, []);
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
