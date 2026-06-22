@@ -5,6 +5,7 @@ import { PetForm } from './components/PetForm';
 import { PetDetail } from './components/PetDetail';
 import { AuthModal } from './components/AuthModal';
 import { EditPetModal } from './components/EditPetModal';
+import { ResetPasswordModal } from './components/ResetPasswordModal';
 import { Toast } from './components/Toast';
 import { usePets } from './hooks/usePets';
 import { getUser, clearAuth } from './utils/api';
@@ -28,6 +29,7 @@ export default function App() {
   const [editingPet, setEditingPet] = useState<Pet | null>(null);
   const [selectedPet, setSelectedPet] = useState<Pet | null>(null);
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
+  const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
 
   // ── Pets logic (extracted to hook) ─────────────────────────────────────────
   const {
@@ -119,6 +121,7 @@ export default function App() {
           user={user}
           onOpenAuth={handleOpenAuth}
           onLogout={handleLogout}
+          onResetPassword={() => setIsResetPasswordOpen(true)}
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
         />
@@ -297,6 +300,13 @@ export default function App() {
           pet={editingPet}
           onClose={() => setEditingPet(null)}
           onSuccess={() => { refetch(); }}
+          onShowToast={showToast}
+        />
+      )}
+
+      {isResetPasswordOpen && (
+        <ResetPasswordModal
+          onClose={() => setIsResetPasswordOpen(false)}
           onShowToast={showToast}
         />
       )}

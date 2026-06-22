@@ -2,6 +2,7 @@ import {
   Injectable,
   ConflictException,
   UnauthorizedException,
+  NotFoundException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -9,6 +10,7 @@ import { Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 // The first user to register, or any user with this username, becomes admin.
 const ADMIN_USERNAME = 'admin';
@@ -62,6 +64,23 @@ export class AuthService {
     }
 
     return this.signToken(user);
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { username: dto.username },
+    });
+    if (!user) {
+      throw new NotFoundException(`ไม่พบผู้ใช้ "${dto.username}"`);
+    }
+
+    const hashedPassword = await bcrypt.hash(dto.newPassword, 10);
+    await this.prisma.user.update({
+      where: { username: dto.username },
+      data: { password: hashedPassword },
+    });
+
+    return { message: `รีเซ็ตรหัสผ่านของ "${dto.username}" เรียบร้อย` };
   }
 
   private signToken(user: {
