@@ -62,15 +62,17 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-neutral-900/30 backdrop-blur-md z-[500] flex items-center justify-center p-4 animate-fade-in"
+      className="fixed inset-0 bg-neutral-900/30 backdrop-blur-md z-[500] flex items-center justify-center p-4 animate-fade-in modal-sheet-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="glass-panel bg-white/80 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.06)] p-8 w-full max-w-[540px] max-h-[90vh] overflow-y-auto relative animate-slide-up border border-white/60">
+      <div className="glass-panel bg-white/80 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.06)] p-8 w-full max-w-[540px] max-h-[90vh] overflow-y-auto relative animate-slide-up border border-white/60 modal-sheet">
+        {/* Mobile drag handle */}
+        <div className="sm:hidden w-12 h-1.5 bg-neutral-300/60 rounded-full mx-auto mb-5 -mt-3.5" />
 
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 bg-white/60 hover:bg-peach-light text-neutral-400 hover:text-peach-dark border border-cream-border rounded-full w-8 h-8 cursor-pointer text-[14px] flex items-center justify-center transition-all duration-300 shadow-xs"
+          className="absolute top-4 right-4 bg-white/60 hover:bg-peach-light text-neutral-400 hover:text-peach-dark border border-cream-border rounded-full w-8 h-8 cursor-pointer text-[14px] flex items-center justify-center transition-all duration-300 shadow-xs z-10"
           aria-label="ปิด"
         >
           ✕

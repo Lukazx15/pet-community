@@ -93,7 +93,7 @@ export const PetDetail: React.FC<PetDetailProps> = ({
   };
 
   return (
-    <div className="max-w-[720px] mx-auto px-4 md:px-6 py-6 pb-20 animate-fade-slide">
+    <div className="max-w-[720px] mx-auto px-4 md:px-6 pt-6 pb-24 sm:pb-12 animate-fade-slide">
 
       {/* ── Back + Admin actions ─────────────────────────────────────────── */}
       <div className="flex items-center justify-between mb-5">

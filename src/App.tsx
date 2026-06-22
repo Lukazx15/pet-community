@@ -302,7 +302,7 @@ export default function App() {
 
         {/* ── FORM VIEW ───────────────────────────────────────────────────── */}
         {currentView === 'formView' && (
-          <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-8 animate-fade-slide">
+          <div className="max-w-[1400px] mx-auto px-4 md:px-8 pt-8 pb-24 sm:pb-8 animate-fade-slide">
             <PetForm
               isLoggedIn={!!user}
               onOpenAuth={() => handleOpenAuth('login')}
