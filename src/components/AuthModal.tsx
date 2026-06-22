@@ -250,7 +250,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 value={regDisplayName}
                 onChange={(e) => setRegDisplayName(e.target.value)}
                 required
-                maxLength={50}
+                maxLength={20}
                 className={INPUT_CLS}
               />
             </FormField>
@@ -259,10 +259,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <input
                 type="text"
                 id="regUsername"
-                placeholder="ชื่อผู้ใช้สำหรับเข้าสู่ระบบ"
+                placeholder="ชื่อผู้ใช้สำหรับเข้าสู่ระบบ (3–20 ตัวอักษร)"
                 value={regUsername}
                 onChange={(e) => setRegUsername(e.target.value)}
                 required
+                minLength={3}
+                maxLength={20}
                 className={INPUT_CLS}
               />
             </FormField>

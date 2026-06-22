@@ -28,7 +28,7 @@ export interface AuthResponse {
 
 export type ToastType = 'success' | 'error' | 'default';
 
-export type ViewType = 'dataView' | 'formView';
+export type ViewType = 'dataView' | 'formView' | 'detailView';
 
 export type AuthTab = 'login' | 'register';
 

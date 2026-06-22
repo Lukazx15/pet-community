@@ -51,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [_menuOpen, setMenuOpen] = useState(false); // reserved for future mobile menu
 
-  const isFormView = currentView === 'formView';
+  const isFormView = currentView === 'formView' || currentView === 'detailView';
 
   return (
     <nav

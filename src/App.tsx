@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { PetCard } from './components/PetCard';
 import { PetForm } from './components/PetForm';
+import { PetDetail } from './components/PetDetail';
 import { AuthModal } from './components/AuthModal';
 import { EditPetModal } from './components/EditPetModal';
 import { Toast } from './components/Toast';
@@ -25,6 +26,7 @@ export default function App() {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authTab, setAuthTab] = useState<AuthTab>('login');
   const [editingPet, setEditingPet] = useState<Pet | null>(null);
+  const [selectedPet, setSelectedPet] = useState<Pet | null>(null);
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
 
   // ── Pets logic (extracted to hook) ─────────────────────────────────────────
@@ -82,6 +84,22 @@ export default function App() {
     refetch();
   };
 
+  const handleViewPet = (pet: Pet) => {
+    setSelectedPet(pet);
+    setCurrentView('detailView');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackFromDetail = () => {
+    setSelectedPet(null);
+    setCurrentView('dataView');
+  };
+
+  const handleDeleteFromDetail = async (id: string) => {
+    await handleDeletePet(id);
+    handleBackFromDetail();
+  };
+
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <div className="relative min-h-screen bg-cream font-prompt text-neutral-800 overflow-x-hidden">
@@ -94,7 +112,10 @@ export default function App() {
         {/* ── NAVBAR ─────────────────────────────────────────────────────── */}
         <Navbar
           currentView={currentView}
-          setCurrentView={setCurrentView}
+          setCurrentView={(v) => {
+            setSelectedPet(null);
+            setCurrentView(v);
+          }}
           user={user}
           onOpenAuth={handleOpenAuth}
           onLogout={handleLogout}
@@ -102,11 +123,24 @@ export default function App() {
           onSearchChange={setSearchTerm}
         />
 
-        {currentView === 'dataView' ? (
+        {/* ── DETAIL VIEW ─────────────────────────────────────────────────── */}
+        {currentView === 'detailView' && selectedPet && (
+          <PetDetail
+            pet={selectedPet}
+            allPets={pets}
+            isAdmin={user?.role === 'admin'}
+            onBack={handleBackFromDetail}
+            onEdit={setEditingPet}
+            onDelete={handleDeleteFromDetail}
+            onSelectPet={handleViewPet}
+          />
+        )}
+
+        {/* ── DATA VIEW ───────────────────────────────────────────────────── */}
+        {currentView === 'dataView' && (
           <div className="animate-fade-in">
-            {/* ── HERO ───────────────────────────────────────────────────── */}
+            {/* ── HERO ─────────────────────────────────────────────────── */}
             <header className="relative text-center py-10 px-4 max-w-2xl mx-auto hero-section overflow-hidden">
-              {/* Floating paw particles */}
               {PAW_PARTICLES.map((p, i) => (
                 <span
                   key={i}
@@ -121,7 +155,6 @@ export default function App() {
                   🐾
                 </span>
               ))}
-
               <span className="hero-badge inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-peach-light text-peach-dark text-[11.5px] font-bold tracking-widest uppercase mb-3 border border-peach/15 shadow-sm">
                 🐾 Community Hub
               </span>
@@ -133,7 +166,7 @@ export default function App() {
               </p>
             </header>
 
-            {/* ── FILTER CHIPS + COUNT ────────────────────────────────────── */}
+            {/* ── FILTER CHIPS + COUNT ──────────────────────────────────── */}
             <div className="sticky top-[68px] z-50 bg-cream/80 backdrop-blur-xl border-b border-cream-border/60 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
               <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar">
                 <div className="flex items-center gap-2 shrink-0">
@@ -152,31 +185,20 @@ export default function App() {
                     </button>
                   ))}
                 </div>
-
-                {/* Divider */}
                 <div className="h-5 w-px bg-cream-border shrink-0 mx-1" />
-
-                {/* Count badge */}
                 <span className="shrink-0 text-[12px] text-neutral-400 font-medium whitespace-nowrap">
                   {isLoading && pets.length === 0 ? '...' : `${totalCount.toLocaleString('th-TH')} ตัว`}
                 </span>
               </div>
             </div>
 
-            {/* ── MASONRY GRID ────────────────────────────────────────────── */}
+            {/* ── MASONRY GRID ─────────────────────────────────────────── */}
             <main className="max-w-[1400px] mx-auto px-4 md:px-6 pt-6 pb-20 animate-fade-slide">
               {isLoading && pets.length === 0 ? (
-                /* Skeleton */
                 <div className="masonry-grid">
                   {Array.from({ length: 10 }).map((_, idx) => (
-                    <div
-                      key={idx}
-                      className="masonry-item bg-white rounded-3xl overflow-hidden shadow-sm animate-pulse"
-                    >
-                      <div
-                        className="w-full bg-neutral-200/60"
-                        style={{ height: `${180 + (idx % 4) * 40}px` }}
-                      />
+                    <div key={idx} className="masonry-item bg-white rounded-3xl overflow-hidden shadow-sm animate-pulse">
+                      <div className="w-full bg-neutral-200/60" style={{ height: `${180 + (idx % 4) * 40}px` }} />
                       <div className="p-4 space-y-2.5">
                         <div className="h-4 bg-neutral-200/60 rounded-lg w-2/3" />
                         <div className="h-3 bg-neutral-200/60 rounded-lg w-full" />
@@ -185,9 +207,7 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-
               ) : pets.length === 0 ? (
-                /* Empty state */
                 <div className="flex flex-col items-center justify-center py-28 text-center gap-4">
                   <div className="w-20 h-20 rounded-full bg-cream-dark flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 text-neutral-300">
@@ -207,7 +227,6 @@ export default function App() {
                     </button>
                   )}
                 </div>
-
               ) : (
                 <>
                   <div className="masonry-grid">
@@ -216,6 +235,7 @@ export default function App() {
                         <PetCard
                           pet={pet}
                           isAdmin={user?.role === 'admin'}
+                          onView={handleViewPet}
                           onEdit={setEditingPet}
                           onDelete={handleDeletePet}
                         />
@@ -223,7 +243,6 @@ export default function App() {
                     ))}
                   </div>
 
-                  {/* Load more */}
                   {hasMore && (
                     <div className="flex justify-center pt-10">
                       <button
@@ -237,10 +256,7 @@ export default function App() {
                             กำลังโหลด...
                           </>
                         ) : (
-                          <>
-                            โหลดเพิ่มเติม
-                            <span className="text-peach-dark">🐾</span>
-                          </>
+                          <>โหลดเพิ่มเติม <span className="text-peach-dark">🐾</span></>
                         )}
                       </button>
                     </div>
@@ -249,9 +265,10 @@ export default function App() {
               )}
             </main>
           </div>
+        )}
 
-        ) : (
-          /* ── FORM VIEW ───────────────────────────────────────────────── */
+        {/* ── FORM VIEW ───────────────────────────────────────────────────── */}
+        {currentView === 'formView' && (
           <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-8 animate-fade-slide">
             <PetForm
               isLoggedIn={!!user}
