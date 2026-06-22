@@ -6,6 +6,7 @@ import { PetDetail } from './components/PetDetail';
 import { AuthModal } from './components/AuthModal';
 import { EditPetModal } from './components/EditPetModal';
 import { ResetPasswordModal } from './components/ResetPasswordModal';
+import { BottomTabBar } from './components/BottomTabBar';
 import { Toast } from './components/Toast';
 import { usePets } from './hooks/usePets';
 import { getUser, clearAuth } from './utils/api';
@@ -126,6 +127,35 @@ export default function App() {
           onSearchChange={setSearchTerm}
         />
 
+        {/* ── MOBILE SEARCH BAR (below navbar, sm:hidden) ─────────────── */}
+        {currentView === 'dataView' && (
+          <div className="sm:hidden sticky top-[60px] z-[199] bg-cream/90 backdrop-blur-xl border-b border-cream-border/60 px-4 py-2.5">
+            <div className="relative group">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </span>
+              <input
+                type="text"
+                placeholder="ค้นหาสัตว์เลี้ยง โซน หรือเจ้าของ..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="mobile-search-bar w-full pl-10 pr-10 py-2.5 rounded-full text-[14px] text-neutral-800 placeholder-neutral-400 font-prompt"
+              />
+              {searchTerm && (
+                <button
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-neutral-200 hover:bg-neutral-300 flex items-center justify-center text-neutral-600 text-[11px] transition-colors"
+                  style={{ minHeight: 'unset' }}
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* ── DETAIL VIEW ─────────────────────────────────────────────────── */}
         {currentView === 'detailView' && selectedPet && (
           <PetDetail
@@ -141,7 +171,7 @@ export default function App() {
 
         {/* ── DATA VIEW ───────────────────────────────────────────────────── */}
         {currentView === 'dataView' && (
-          <div className="animate-fade-in">
+          <div className="animate-fade-in pb-24 sm:pb-0">
             {/* ── HERO ─────────────────────────────────────────────────── */}
             <header className="relative text-center py-10 px-4 max-w-2xl mx-auto hero-section overflow-hidden">
               {PAW_PARTICLES.map((p, i) => (
@@ -310,6 +340,16 @@ export default function App() {
           onShowToast={showToast}
         />
       )}
+
+      {/* ── BOTTOM TAB BAR (mobile only) ─────────────────────────────── */}
+      <BottomTabBar
+        currentView={currentView}
+        user={user}
+        onNavigate={(v) => { setSelectedPet(null); setCurrentView(v); }}
+        onOpenAuth={handleOpenAuth}
+        onLogout={handleLogout}
+        onResetPassword={() => setIsResetPasswordOpen(true)}
+      />
 
       {toast && (
         <Toast

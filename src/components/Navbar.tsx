@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <nav
-      className="glass-panel sticky top-0 z-[200] px-4 md:px-6 h-[68px] shadow-[0_1px_0_rgba(0,0,0,0.06),0_4px_20px_rgba(0,0,0,0.04)] border-b border-white/60"
+      className="glass-panel sticky top-0 z-[200] px-4 md:px-6 h-[60px] sm:h-[68px] shadow-[0_1px_0_rgba(0,0,0,0.06),0_4px_20px_rgba(0,0,0,0.04)] border-b border-white/60"
       style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', alignItems: 'center', gap: '12px' }}
     >
       {/* ── Col 1: Brand ───────────────────────────────────────────────── */}
@@ -73,8 +73,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         </span>
       </button>
 
-      {/* ── Col 2: Search bar ──────────────────────────────────────────── */}
-      <div className={`w-full transition-all duration-300 ease-out origin-center ${
+      {/* ── Col 2: Search bar (desktop only) ────────────────────────── */}
+      <div className={`hidden sm:block w-full transition-all duration-300 ease-out origin-center ${
         isFormView ? 'opacity-0 scale-95 -translate-y-2 pointer-events-none' : 'opacity-100 scale-100 translate-y-0'
       }`}>
         <div className="relative group">
@@ -100,8 +100,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* ── Col 3: Actions ─────────────────────────────────────────────── */}
-      <div className="flex items-center gap-2 justify-self-end">
+      {/* ── Col 3: Actions (desktop only) ─────────────────────────────── */}
+      <div className="hidden sm:flex items-center gap-2 justify-self-end">
 
         {/* Add / Back button */}
         <button

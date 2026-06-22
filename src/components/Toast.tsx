@@ -43,7 +43,7 @@ export const Toast: React.FC<ToastProps> = ({ message, type, onClose }) => {
   const { bg, icon } = STYLE_CONFIG[type] ?? STYLE_CONFIG.default;
 
   return (
-    <div className={`fixed bottom-7 right-7 px-5 py-4 rounded-[20px] text-[14px] font-bold shadow-[0_10px_30px_rgba(0,0,0,0.05)] border z-[1000] animate-toast-in max-w-[340px] flex items-center gap-3 backdrop-blur-md ${bg}`}>
+    <div className={`fixed bottom-[88px] sm:bottom-7 left-1/2 -translate-x-1/2 sm:left-auto sm:right-7 sm:translate-x-0 px-5 py-4 rounded-[20px] text-[14px] font-bold shadow-[0_10px_30px_rgba(0,0,0,0.10)] border z-[1000] animate-toast-in w-[calc(100%-32px)] sm:w-auto sm:max-w-[340px] flex items-center gap-3 backdrop-blur-md ${bg}`}>
       {icon}
       <span className="leading-tight">{message}</span>
     </div>
