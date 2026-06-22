@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef } from 'react';
 import { Pet } from '../utils/api';
 
 // ── Badge config (same as PetCard) ────────────────────────────────────────────
@@ -81,7 +81,6 @@ export const PetDetail: React.FC<PetDetailProps> = ({
   onDelete,
   onSelectPet,
 }) => {
-  const [imgLoaded, setImgLoaded] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
 
   const badge = BADGE[pet.petType] ?? DEFAULT_BADGE;
@@ -135,21 +134,15 @@ export const PetDetail: React.FC<PetDetailProps> = ({
       </div>
 
       {/* ── Hero image ───────────────────────────────────────────────────── */}
-      <div className="relative rounded-3xl overflow-hidden mb-6 shadow-[0_8px_30px_rgba(0,0,0,0.10)] bg-cream-dark">
+      <div className={`relative rounded-3xl overflow-hidden mb-6 shadow-[0_8px_30px_rgba(0,0,0,0.10)] bg-cream-dark ${pet.imageUrl ? placeholderBg : ''}`}>
         {pet.imageUrl ? (
-          <>
-            {!imgLoaded && (
-              <div className={`w-full h-[280px] md:h-[380px] ${placeholderBg} animate-pulse`} />
-            )}
-            <img
-              src={pet.imageUrl}
-              alt={pet.petName}
-              onLoad={() => setImgLoaded(true)}
-              className={`w-full max-h-[380px] object-cover ${imgLoaded ? 'block' : 'hidden'}`}
-            />
-          </>
+          <img
+            src={pet.imageUrl}
+            alt={pet.petName}
+            className="w-full max-h-[380px] object-cover min-h-[280px] md:min-h-[380px]"
+          />
         ) : (
-          <div className={`w-full h-[260px] md:h-[340px] flex flex-col items-center justify-center gap-3 ${placeholderBg}`}>
+          <div className={`w-full h-[260px] md:h-[340px] flex flex-col items-center justify-center gap-3`}>
             <span className="text-7xl select-none">{badge.emoji}</span>
             <span className="text-[13px] font-semibold tracking-wide text-neutral-400/80">ไม่มีรูปภาพ</span>
           </div>

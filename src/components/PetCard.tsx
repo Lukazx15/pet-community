@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Pet } from '../utils/api';
 
 interface PetCardProps {
@@ -27,7 +27,6 @@ function nameToIndex(name: string) {
 }
 
 export const PetCard: React.FC<PetCardProps> = ({ pet, isAdmin, onView, onEdit, onDelete }) => {
-  const [imgLoaded, setImgLoaded] = useState(false);
   const badge = BADGE[pet.petType] ?? DEFAULT_BADGE;
   const placeholderBg = PASTEL_BG[nameToIndex(pet.petName)];
 
@@ -38,20 +37,14 @@ export const PetCard: React.FC<PetCardProps> = ({ pet, isAdmin, onView, onEdit, 
       style={{ cursor: onView ? 'pointer' : 'default' }}
     >
       {/* ── IMAGE AREA ─────────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden bg-cream-dark">
+      <div className={`relative overflow-hidden bg-cream-dark ${pet.imageUrl ? placeholderBg : ''}`}>
         {pet.imageUrl ? (
-          <>
-            {!imgLoaded && (
-              <div className={`w-full h-52 ${placeholderBg} animate-pulse`} />
-            )}
-            <img
-              src={pet.imageUrl}
-              alt={`รูปภาพ ${pet.petName}`}
-              loading="lazy"
-              onLoad={() => setImgLoaded(true)}
-              className={`pin-img w-full object-cover transition-transform duration-500 ease-out ${imgLoaded ? 'block' : 'hidden'}`}
-            />
-          </>
+          <img
+            src={pet.imageUrl}
+            alt={`รูปภาพ ${pet.petName}`}
+            loading="lazy"
+            className="pin-img w-full object-cover min-h-[208px] transition-transform duration-500 ease-out"
+          />
         ) : (
           <div className={`w-full flex flex-col items-center justify-center gap-3 py-12 ${placeholderBg}`}>
             <span className="text-5xl select-none">{badge.emoji}</span>
