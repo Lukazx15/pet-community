@@ -127,9 +127,9 @@ export default function App() {
           onSearchChange={setSearchTerm}
         />
 
-        {/* ── MOBILE SEARCH BAR (below navbar, sm:hidden) ─────────────── */}
+        {/* ── MOBILE SEARCH BAR (below navbar, md:hidden) ─────────────── */}
         {currentView === 'dataView' && (
-          <div className="sm:hidden sticky top-[60px] z-[199] bg-cream/90 backdrop-blur-xl border-b border-cream-border/60 px-4 py-2.5">
+          <div className="md:hidden sticky top-[60px] z-[199] bg-cream/90 backdrop-blur-xl border-b border-cream-border/60 px-4 py-2.5">
             <div className="relative group">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
@@ -171,7 +171,7 @@ export default function App() {
 
         {/* ── DATA VIEW ───────────────────────────────────────────────────── */}
         {currentView === 'dataView' && (
-          <div className="animate-fade-in pb-24 sm:pb-0">
+          <div className="animate-fade-in pb-24 md:pb-0">
             {/* ── HERO ─────────────────────────────────────────────────── */}
             <header className="relative text-center py-10 px-4 max-w-2xl mx-auto hero-section overflow-hidden">
               {PAW_PARTICLES.map((p, i) => (
@@ -200,7 +200,7 @@ export default function App() {
             </header>
 
             {/* ── FILTER CHIPS + COUNT ──────────────────────────────────── */}
-            <div className="sticky top-[68px] z-50 bg-cream/80 backdrop-blur-xl border-b border-cream-border/60 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+            <div className="sticky top-[114px] md:top-[68px] z-50 bg-cream/80 backdrop-blur-xl border-b border-cream-border/60 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
               <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar">
                 <div className="flex items-center gap-2 shrink-0">
                   {FILTER_TABS.map((tab) => (

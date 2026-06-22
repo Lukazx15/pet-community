@@ -79,7 +79,7 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
 
   return (
     <div
-      className="sm:hidden fixed bottom-0 left-0 right-0 z-[300] bg-white/95 backdrop-blur-xl border-t border-cream-border shadow-[0_-2px_20px_rgba(0,0,0,0.08)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-[300] bg-white/95 backdrop-blur-xl border-t border-cream-border shadow-[0_-2px_20px_rgba(0,0,0,0.08)]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="flex items-center h-[60px]">

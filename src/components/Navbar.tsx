@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <nav
-      className="glass-panel sticky top-0 z-[200] px-4 md:px-6 h-[60px] sm:h-[68px] shadow-[0_1px_0_rgba(0,0,0,0.06),0_4px_20px_rgba(0,0,0,0.04)] border-b border-white/60"
+      className="glass-panel sticky top-0 z-[200] px-4 md:px-6 h-[60px] md:h-[68px] shadow-[0_1px_0_rgba(0,0,0,0.06),0_4px_20px_rgba(0,0,0,0.04)] border-b border-white/60"
       style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', alignItems: 'center', gap: '12px' }}
     >
       {/* ── Col 1: Brand ───────────────────────────────────────────────── */}
@@ -68,13 +68,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="w-9 h-9 rounded-xl overflow-hidden border border-peach/20 shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3 bg-peach-light flex items-center justify-center">
           <img src="/Logo_pet.webp" alt="MINI HOUSE" className="w-full h-full object-cover" />
         </div>
-        <span className="hidden sm:block text-[17px] font-extrabold tracking-tight bg-gradient-to-r from-peach-dark to-pastel-purple-dark bg-clip-text text-transparent">
+        <span className="hidden md:block text-[17px] font-extrabold tracking-tight bg-gradient-to-r from-peach-dark to-pastel-purple-dark bg-clip-text text-transparent">
           MINI HOUSE
         </span>
       </button>
 
-      {/* ── Col 2: Search bar (desktop only) ────────────────────────── */}
-      <div className={`hidden sm:block w-full transition-all duration-300 ease-out origin-center ${
+      {/* ── Col 2: Search bar (desktop/tablet) ────────────────────────── */}
+      <div className={`hidden md:block w-full transition-all duration-300 ease-out origin-center ${
         isFormView ? 'opacity-0 scale-95 -translate-y-2 pointer-events-none' : 'opacity-100 scale-100 translate-y-0'
       }`}>
         <div className="relative group">
@@ -100,19 +100,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* ── Col 3: Actions (desktop only) ─────────────────────────────── */}
-      <div className="hidden sm:flex items-center gap-2 justify-self-end">
+      {/* ── Col 3: Actions (desktop/tablet) ─────────────────────────────── */}
+      <div className="hidden md:flex items-center gap-2 justify-self-end">
 
         {/* Add / Back button */}
         <button
           onClick={() => setCurrentView(isFormView ? 'dataView' : 'formView')}
-          className={`hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-300 border cursor-pointer ${
+          className={`hidden md:inline-flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-300 border cursor-pointer ${
             isFormView
               ? 'bg-neutral-100 text-neutral-600 border-neutral-200 hover:bg-neutral-200'
               : 'bg-peach-dark text-white border-transparent hover:bg-peach-mid shadow-[0_4px_12px_rgba(217,98,74,0.35)] hover:-translate-y-[1px] active:translate-y-0'
           }`}
         >
-          {isFormView ? <><BackIcon /> กลับ</> : <><PlusIcon /> ลงทะเบียนสัตว์</>}
+          {isFormView ? <><BackIcon /> <span className="hidden lg:inline">กลับ</span></> : <><PlusIcon /> <span className="hidden lg:inline">ลงทะเบียนสัตว์</span></>}
         </button>
 
         {/* Auth section */}
@@ -126,7 +126,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
             <button
               onClick={() => onOpenAuth('register')}
-              className="hidden sm:block px-4 py-2 rounded-full text-[13px] font-semibold text-white bg-neutral-800 hover:bg-neutral-700 transition-all cursor-pointer shadow-sm hover:-translate-y-[1px] active:translate-y-0"
+              className="hidden lg:block px-4 py-2 rounded-full text-[13px] font-semibold text-white bg-neutral-800 hover:bg-neutral-700 transition-all cursor-pointer shadow-sm hover:-translate-y-[1px] active:translate-y-0"
             >
               สมัครสมาชิก
             </button>
@@ -134,11 +134,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         ) : (
           <div className="flex items-center gap-2">
             {/* Avatar chip */}
-            <div className="flex items-center gap-2 bg-white/80 pl-1 pr-3 py-1 rounded-full border border-cream-border shadow-sm">
+            <div className="flex items-center gap-2 bg-white/80 p-1 lg:pr-3 rounded-full border border-cream-border shadow-sm">
               <span className="w-7 h-7 rounded-full bg-gradient-to-br from-peach to-peach-dark text-white text-[12px] font-bold flex items-center justify-center shrink-0 shadow-sm">
                 {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
               </span>
-              <span className="text-[13px] font-semibold text-neutral-700 hidden sm:block max-w-[80px] truncate">
+              <span className="text-[13px] font-semibold text-neutral-700 hidden lg:block max-w-[80px] truncate">
                 {user.displayName}
               </span>
               {user.role === 'admin' && (
