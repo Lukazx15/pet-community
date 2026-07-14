@@ -13,15 +13,6 @@ import { usePets } from './hooks/usePets';
 import { getUser, clearAuth } from './utils/api';
 import { User, Pet, AuthResponse, ToastType, ViewType, AuthTab, FILTER_TABS } from './types';
 
-const PAW_PARTICLES = [
-  { left: '8%',  delay: '0s',    dur: '7s'   },
-  { left: '22%', delay: '1.3s',  dur: '9s'   },
-  { left: '38%', delay: '2.5s',  dur: '6s'   },
-  { left: '55%', delay: '0.8s',  dur: '8s'   },
-  { left: '72%', delay: '3.2s',  dur: '7.5s' },
-  { left: '88%', delay: '1.8s',  dur: '10s'  },
-];
-
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -113,11 +104,7 @@ export default function App() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
-    <div className="relative min-h-screen bg-cream font-prompt text-neutral-800 overflow-x-hidden">
-
-      {/* Ambient glow blobs */}
-      <div className="pointer-events-none fixed top-[-15%] left-[-12%] w-[550px] h-[550px] rounded-full bg-gradient-to-tr from-peach-light to-pastel-purple opacity-40 blur-[130px] animate-pulse-slow z-0" />
-      <div className="pointer-events-none fixed bottom-[10%] right-[-12%] w-[600px] h-[600px] rounded-full bg-gradient-to-bl from-pastel-blue to-pastel-pink opacity-30 blur-[150px] animate-pulse-slow z-0" />
+    <div className="relative min-h-screen bg-white font-inter text-[#111] overflow-x-hidden">
 
       <div className="relative z-10">
         {/* ── NAVBAR ─────────────────────────────────────────────────────── */}
@@ -137,9 +124,9 @@ export default function App() {
 
         {/* ── MOBILE SEARCH BAR (below navbar, md:hidden) ─────────────── */}
         {currentView === 'dataView' && (
-          <div className="md:hidden sticky top-[60px] z-[199] bg-cream/90 backdrop-blur-xl border-b border-cream-border/60 px-4 py-2.5">
+          <div className="md:hidden sticky top-[56px] z-[199] bg-white px-3 py-2 border-b border-[#EFEFEF]">
             <div className="relative group">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#767676] pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
                   <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                 </svg>
@@ -149,12 +136,12 @@ export default function App() {
                 placeholder="ค้นหาสัตว์เลี้ยง โซน หรือเจ้าของ..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="mobile-search-bar w-full pl-10 pr-10 py-2.5 rounded-full text-[14px] text-neutral-800 placeholder-neutral-400 font-prompt"
+                className="mobile-search-bar w-full pl-10 pr-10 py-2.5 text-[14px] text-[#111] placeholder-[#767676] font-inter"
               />
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-neutral-200 hover:bg-neutral-300 flex items-center justify-center text-neutral-600 text-[11px] transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#767676] hover:bg-[#111] flex items-center justify-center text-white text-[11px] transition-colors"
                   style={{ minHeight: 'unset' }}
                 >
                   ✕
@@ -167,45 +154,19 @@ export default function App() {
         <Routes>
           <Route path="/" element={
             <div className="animate-fade-in pb-24 md:pb-0">
-              {/* ── HERO ─────────────────────────────────────────────────── */}
-              <header className="relative text-center py-10 px-4 max-w-2xl mx-auto hero-section overflow-hidden">
-                {PAW_PARTICLES.map((p, i) => (
-                  <span
-                    key={i}
-                    className="paw-particle"
-                    style={{
-                      left: p.left,
-                      bottom: '-10px',
-                      ['--delay' as any]: p.delay,
-                      ['--duration' as any]: p.dur,
-                    }}
-                  >
-                    🐾
-                  </span>
-                ))}
-                <span className="hero-badge inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-peach-light text-peach-dark text-[11.5px] font-bold tracking-widest uppercase mb-3 border border-peach/15 shadow-sm">
-                  🐾 Community Hub
-                </span>
-                <h1 className="hero-title text-[28px] md:text-[40px] font-black leading-tight tracking-tight mb-2 bg-gradient-to-r from-peach-dark via-pastel-purple-dark to-indigo-500 bg-clip-text text-transparent">
-                  ฐานข้อมูลสัตว์เลี้ยงในชุมชน
-                </h1>
-                <p className="hero-subtitle text-neutral-500 text-[14px] md:text-[15px] leading-relaxed">
-                  ค้นหารายชื่อ หรือขึ้นทะเบียนสัตว์เลี้ยงของคุณเพื่อการดูแลและความปลอดภัยร่วมกัน
-                </p>
-              </header>
 
               {/* ── FILTER CHIPS + COUNT ──────────────────────────────────── */}
-              <div className="sticky top-[114px] md:top-[68px] z-50 bg-cream/80 backdrop-blur-xl border-b border-cream-border/60 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
-                <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar">
-                  <div className="flex items-center gap-2 shrink-0">
+              <div className="sticky top-[56px] md:top-[64px] z-50 bg-white border-b border-[#EFEFEF]">
+                <div className="max-w-[1400px] mx-auto px-3 md:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     {FILTER_TABS.map((tab) => (
                       <button
                         key={tab.id}
                         onClick={() => setPetTypeFilter(tab.id)}
-                        className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-semibold border transition-all duration-200 whitespace-nowrap cursor-pointer hover:-translate-y-[1px] active:translate-y-0 ${
+                        className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
                           petTypeFilter === tab.id
-                            ? 'bg-neutral-800 text-white border-neutral-800 shadow-md'
-                            : 'bg-white text-neutral-600 border-cream-border hover:border-neutral-300 hover:bg-neutral-50 shadow-sm'
+                            ? 'bg-[#111] text-white'
+                            : 'bg-[#F0F0F0] text-[#111] hover:bg-[#E2E2E2]'
                         }`}
                       >
                         <span>{tab.emoji}</span>
@@ -213,43 +174,48 @@ export default function App() {
                       </button>
                     ))}
                   </div>
-                  <div className="h-5 w-px bg-cream-border shrink-0 mx-1" />
-                  <span className="shrink-0 text-[12px] text-neutral-400 font-medium whitespace-nowrap">
+                  <div className="h-5 w-px bg-[#EFEFEF] shrink-0 mx-1" />
+                  <span className="shrink-0 text-[12px] text-[#767676] font-medium whitespace-nowrap">
                     {isLoading && pets.length === 0 ? '...' : `${totalCount.toLocaleString('th-TH')} ตัว`}
                   </span>
                 </div>
               </div>
 
               {/* ── MASONRY GRID ─────────────────────────────────────────── */}
-              <main className="max-w-[1400px] mx-auto px-4 md:px-6 pt-6 pb-20 animate-fade-slide">
+              <main className="max-w-[1400px] mx-auto px-3 md:px-6 pt-4 pb-20 animate-fade-slide">
                 {isLoading && pets.length === 0 ? (
                   <div className="masonry-grid">
                     {Array.from({ length: 10 }).map((_, idx) => (
-                      <div key={idx} className="masonry-item bg-white rounded-3xl overflow-hidden shadow-sm animate-pulse">
-                        <div className="w-full bg-neutral-200/60" style={{ height: `${180 + (idx % 4) * 40}px` }} />
-                        <div className="p-4 space-y-2.5">
-                          <div className="h-4 bg-neutral-200/60 rounded-lg w-2/3" />
-                          <div className="h-3 bg-neutral-200/60 rounded-lg w-full" />
-                          <div className="h-3 bg-neutral-200/60 rounded-lg w-4/5" />
+                      <div key={idx} className="masonry-item overflow-hidden animate-pulse">
+                        <div
+                          className="w-full bg-[#E9E9E9]"
+                          style={{ height: `${180 + (idx % 4) * 40}px`, borderRadius: '16px' }}
+                        />
+                        <div className="px-1 pt-2 space-y-1.5">
+                          <div className="h-3.5 bg-[#E9E9E9] rounded-lg w-3/4" />
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-5 h-5 rounded-full bg-[#E9E9E9]" />
+                            <div className="h-3 bg-[#E9E9E9] rounded-lg w-1/2" />
+                          </div>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : pets.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-28 text-center gap-4">
-                    <div className="w-20 h-20 rounded-full bg-cream-dark flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 text-neutral-300">
+                    <div className="w-20 h-20 rounded-full bg-[#F0F0F0] flex items-center justify-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 text-[#CDCDCD]">
                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                       </svg>
                     </div>
                     <div>
-                      <p className="text-[16px] font-bold text-neutral-700">ไม่พบสัตว์เลี้ยงที่ตรงกัน</p>
-                      <p className="text-[13px] text-neutral-400 mt-1">ลองเปลี่ยนคำค้นหา หรือใช้ตัวกรองอื่น</p>
+                      <p className="text-[16px] font-bold text-[#111]">ไม่พบสัตว์เลี้ยงที่ตรงกัน</p>
+                      <p className="text-[13px] text-[#767676] mt-1">ลองเปลี่ยนคำค้นหา หรือใช้ตัวกรองอื่น</p>
                     </div>
                     {(searchTerm || petTypeFilter !== 'all') && (
                       <button
                         onClick={() => { setSearchTerm(''); setPetTypeFilter('all'); }}
-                        className="mt-1 px-5 py-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-[13px] font-semibold transition-all cursor-pointer"
+                        className="mt-1 px-5 py-2.5 rounded-full bg-[#111] text-white text-[14px] font-semibold transition-all cursor-pointer hover:bg-[#333]"
                       >
                         ล้างตัวกรอง
                       </button>
@@ -276,15 +242,15 @@ export default function App() {
                         <button
                           onClick={() => setPage((prev) => prev + 1)}
                           disabled={isLoading}
-                          className="px-8 py-3 rounded-full border border-neutral-200 bg-white text-neutral-700 text-[14px] font-semibold hover:bg-neutral-50 hover:border-neutral-300 hover:-translate-y-[1px] active:translate-y-0 transition-all duration-200 shadow-sm cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                          className="px-8 py-3 rounded-full bg-[#E60023] text-white text-[15px] font-bold hover:bg-[#AD081B] transition-all duration-150 shadow-sm cursor-pointer disabled:opacity-50 flex items-center gap-2"
                         >
                           {isLoading ? (
                             <>
-                              <span className="w-4 h-4 rounded-full border-2 border-neutral-300 border-t-neutral-600 animate-spin" />
+                              <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
                               กำลังโหลด...
                             </>
                           ) : (
-                            <>โหลดเพิ่มเติม <span className="text-peach-dark">🐾</span></>
+                            'ดูเพิ่มเติม'
                           )}
                         </button>
                       </div>

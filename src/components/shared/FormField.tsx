@@ -18,7 +18,7 @@ export const FormField: React.FC<FormFieldProps> = ({
   <div className={`flex flex-col gap-1.5 ${className}`}>
     <label htmlFor={htmlFor} className="text-[13px] font-bold text-neutral-600 tracking-wide">
       {label}
-      {required && <span className="text-peach-dark ml-0.5">*</span>}
+      {required && <span className="text-[#E60023] ml-0.5">*</span>}
     </label>
     {children}
   </div>

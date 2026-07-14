@@ -44,8 +44,8 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     <div
       className={`relative border-2 border-dashed rounded-2xl overflow-hidden transition-all duration-300 ease-out cursor-pointer p-6 text-center ${
         dragOver
-          ? 'border-peach bg-peach-light shadow-xs scale-[0.99]'
-          : 'border-cream-border bg-white/40 hover:bg-white/90 hover:border-peach hover:shadow-xs'
+          ? 'border-[#0074E8] bg-[#E8F4FD] shadow-xs scale-[0.99]'
+          : 'border-[#EFEFEF] bg-white hover:bg-[#F7F7F7] hover:border-[#CDCDCD] hover:shadow-xs'
       }`}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
@@ -63,19 +63,19 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         className="hidden"
       />
       <div className="flex flex-col items-center gap-2 pointer-events-none">
-        <div className="w-10 h-10 rounded-full bg-peach-light flex items-center justify-center text-peach-dark mb-1">
+        <div className="w-10 h-10 rounded-full bg-[#F0F0F0] flex items-center justify-center text-[#767676] mb-1">
           <UploadIcon />
         </div>
-        <span className="text-[13.5px] text-neutral-600 font-bold block">
+        <span className="text-[13.5px] text-[#111] font-bold block">
           {selectedFile ? selectedFile.name : 'คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวางที่นี่'}
         </span>
-        <span className="text-[12px] text-neutral-400 block">PNG, JPEG, WEBP — ไม่เกิน 5MB</span>
+        <span className="text-[12px] text-[#767676] block">PNG, JPEG, WEBP — ไม่เกิน 5MB</span>
       </div>
     </div>
 
     {previewUrl && (
       <div
-        className="mt-3 rounded-2xl overflow-hidden border border-cream-border shadow-xs animate-fade-in relative group"
+        className="mt-3 rounded-2xl overflow-hidden border border-[#EFEFEF] shadow-xs animate-fade-in relative group"
         style={{ maxHeight: `${previewHeight}px` }}
       >
         <img

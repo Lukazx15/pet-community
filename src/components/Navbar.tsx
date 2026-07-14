@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { User } from '../utils/api';
 import { ViewType, AuthTab } from '../types';
 
@@ -16,26 +16,50 @@ interface NavbarProps {
 // ── Icon helpers ──────────────────────────────────────────────────────────────
 
 const SearchIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
     <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
   </svg>
 );
 
-const BackIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
-    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+const HomeIcon = ({ active }: { active: boolean }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-[22px] h-[22px]">
+    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
   </svg>
 );
 
 const PlusIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
     <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
   </svg>
 );
 
+const BellIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+  </svg>
+);
+
+const MessageIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+);
+
+const ChevronDownIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
+    <polyline points="6 9 12 15 18 9"/>
+  </svg>
+);
+
 const LogoutIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>
+);
+
+const KeyIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+    <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
   </svg>
 );
 
@@ -51,34 +75,69 @@ export const Navbar: React.FC<NavbarProps> = ({
   searchTerm,
   onSearchChange,
 }) => {
-  const [_menuOpen, setMenuOpen] = useState(false); // reserved for future mobile menu
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const isFormView = currentView === 'formView' || currentView === 'detailView';
+  const isHome = currentView === 'dataView';
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    if (menuOpen) document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [menuOpen]);
 
   return (
     <nav
-      className="glass-panel sticky top-0 z-[200] px-4 md:px-6 h-[60px] md:h-[68px] shadow-[0_1px_0_rgba(0,0,0,0.06),0_4px_20px_rgba(0,0,0,0.04)] border-b border-white/60"
-      style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', alignItems: 'center', gap: '12px' }}
+      className="sticky top-0 z-[200] bg-white shadow-[0_1px_0_rgba(0,0,0,0.08)] h-[56px] md:h-[64px]"
+      style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', alignItems: 'center', gap: '8px', padding: '0 12px' }}
     >
-      {/* ── Col 1: Brand ───────────────────────────────────────────────── */}
-      <button
-        onClick={() => setCurrentView('dataView')}
-        className="flex items-center gap-2.5 shrink-0 group justify-self-start"
-      >
-        <div className="w-9 h-9 rounded-xl overflow-hidden border border-peach/20 shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3 bg-peach-light flex items-center justify-center">
-          <img src="/Logo_pet.webp" alt="MINI HOUSE" className="w-full h-full object-cover" />
-        </div>
-        <span className="hidden md:block text-[17px] font-extrabold tracking-tight bg-gradient-to-r from-peach-dark to-pastel-purple-dark bg-clip-text text-transparent">
-          MINI HOUSE
-        </span>
-      </button>
+      {/* ── Col 1: Logo + Home/Create ─────────────────────────────────── */}
+      <div className="flex items-center gap-1 shrink-0">
+        {/* Logo */}
+        <button
+          onClick={() => setCurrentView('dataView')}
+          className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#F0F0F0] transition-colors shrink-0"
+        >
+          <img src="/Logo_pet.webp" alt="MINI HOUSE" className="w-6 h-6 object-cover rounded" />
+        </button>
+
+        {/* Home tab */}
+        <button
+          onClick={() => setCurrentView('dataView')}
+          className={`hidden md:inline-flex items-center gap-1 px-4 py-2 rounded-full text-[15px] font-semibold transition-all ${
+            isHome
+              ? 'bg-[#111] text-white'
+              : 'text-[#111] hover:bg-[#F0F0F0]'
+          }`}
+        >
+          หน้าแรก
+        </button>
+
+        {/* Create tab */}
+        <button
+          onClick={() => setCurrentView(isFormView ? 'dataView' : 'formView')}
+          className={`hidden md:inline-flex items-center gap-1 px-4 py-2 rounded-full text-[15px] font-semibold transition-all ${
+            isFormView
+              ? 'bg-[#111] text-white'
+              : 'text-[#111] hover:bg-[#F0F0F0]'
+          }`}
+        >
+          สร้าง
+        </button>
+      </div>
 
       {/* ── Col 2: Search bar (desktop/tablet) ────────────────────────── */}
-      <div className={`hidden md:block w-full transition-all duration-300 ease-out origin-center ${
-        isFormView ? 'opacity-0 scale-95 -translate-y-2 pointer-events-none' : 'opacity-100 scale-100 translate-y-0'
+      <div className={`hidden md:block w-full transition-all duration-200 ${
+        isFormView ? 'opacity-40 pointer-events-none' : 'opacity-100'
       }`}>
-        <div className="relative group">
-          <span className="search-icon absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
+        <div className="relative group max-w-[680px] mx-auto">
+          <span className="pinterest-search-icon">
             <SearchIcon />
           </span>
           <input
@@ -87,12 +146,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             placeholder="ค้นหาสัตว์เลี้ยง โซน หรือเจ้าของ..."
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="navbar-search-input w-full pl-10 pr-10 py-2.5 rounded-full border border-cream-border bg-cream-dark/70 text-[14px] text-neutral-800 focus:outline-none transition-all placeholder-neutral-400 font-prompt"
+            className="pinterest-search"
           />
           {searchTerm && (
             <button
               onClick={() => onSearchChange('')}
-              className="search-clear-btn absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-neutral-200 hover:bg-neutral-300 flex items-center justify-center text-neutral-600 text-[11px]"
+              className="search-clear-btn absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#767676] hover:bg-[#111] flex items-center justify-center text-white text-[11px]"
             >
               ✕
             </button>
@@ -100,72 +159,80 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* ── Col 3: Actions (desktop/tablet) ─────────────────────────────── */}
-      <div className="hidden md:flex items-center gap-2 justify-self-end">
+      {/* ── Col 3: Action icons (desktop/tablet) ──────────────────────── */}
+      <div className="hidden md:flex items-center gap-0.5 justify-self-end">
 
-        {/* Add / Back button */}
-        <button
-          onClick={() => setCurrentView(isFormView ? 'dataView' : 'formView')}
-          className={`hidden md:inline-flex items-center gap-1.5 px-2.5 lg:px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-300 border cursor-pointer ${
-            isFormView
-              ? 'bg-neutral-100 text-neutral-600 border-neutral-200 hover:bg-neutral-200'
-              : 'bg-peach-dark text-white border-transparent hover:bg-peach-mid shadow-[0_4px_12px_rgba(217,98,74,0.35)] hover:-translate-y-[1px] active:translate-y-0'
-          }`}
-        >
-          {isFormView ? <><BackIcon /> <span className="hidden lg:inline">กลับ</span></> : <><PlusIcon /> <span className="hidden lg:inline">ลงทะเบียนสัตว์</span></>}
+        {/* Bell icon */}
+        <button className="nav-icon-btn" title="การแจ้งเตือน">
+          <BellIcon />
+        </button>
+
+        {/* Message icon */}
+        <button className="nav-icon-btn" title="ข้อความ">
+          <MessageIcon />
         </button>
 
         {/* Auth section */}
         {!user ? (
-          <div className="flex gap-1.5">
-            <button
-              onClick={() => onOpenAuth('login')}
-              className="px-4 py-2 rounded-full text-[13px] font-semibold text-neutral-600 bg-white border border-cream-border hover:bg-cream-dark transition-all cursor-pointer shadow-sm hover:-translate-y-[1px] active:translate-y-0"
-            >
-              เข้าสู่ระบบ
-            </button>
-            <button
-              onClick={() => onOpenAuth('register')}
-              className="hidden lg:block px-4 py-2 rounded-full text-[13px] font-semibold text-white bg-neutral-800 hover:bg-neutral-700 transition-all cursor-pointer shadow-sm hover:-translate-y-[1px] active:translate-y-0"
-            >
-              สมัครสมาชิก
-            </button>
-          </div>
+          <button
+            onClick={() => onOpenAuth('login')}
+            className="nav-icon-btn"
+            title="เข้าสู่ระบบ"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </button>
         ) : (
-          <div className="flex items-center gap-2">
-            {/* Avatar chip */}
-            <div className="flex items-center gap-2 bg-white/80 p-1 lg:pr-3 rounded-full border border-cream-border shadow-sm">
-              <span className="w-7 h-7 rounded-full bg-gradient-to-br from-peach to-peach-dark text-white text-[12px] font-bold flex items-center justify-center shrink-0 shadow-sm">
+          <div ref={menuRef} className="relative">
+            <button
+              onClick={() => setMenuOpen(v => !v)}
+              className="flex items-center gap-1 p-1 rounded-full hover:bg-[#F0F0F0] transition-colors"
+            >
+              {/* Avatar */}
+              <span className="w-7 h-7 rounded-full bg-[#E60023] text-white text-[12px] font-bold flex items-center justify-center shrink-0">
                 {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
               </span>
-              <span className="text-[13px] font-semibold text-neutral-700 hidden lg:block max-w-[80px] truncate">
-                {user.displayName}
-              </span>
-              {user.role === 'admin' && (
-                <span className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
-                  Admin
-                </span>
-              )}
-            </div>
-            {/* Admin: reset password button */}
-            {user.role === 'admin' && (
-              <button
-                onClick={onResetPassword}
-                className="w-8 h-8 rounded-full bg-transparent text-neutral-400 hover:text-indigo-500 hover:bg-indigo-50 border border-transparent hover:border-indigo-200 flex items-center justify-center transition-all cursor-pointer"
-                title="รีเซ็ตรหัสผ่านผู้ใช้"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
-                </svg>
-              </button>
-            )}
-            <button
-              onClick={onLogout}
-              className="w-8 h-8 rounded-full bg-transparent text-neutral-400 hover:text-red-500 hover:bg-red-50 border border-transparent hover:border-red-200 flex items-center justify-center transition-all cursor-pointer"
-              title="ออกจากระบบ"
-            >
-              <LogoutIcon />
+              <ChevronDownIcon />
             </button>
+
+            {/* Dropdown menu */}
+            {menuOpen && (
+              <div className="absolute top-[calc(100%+4px)] right-0 w-[220px] bg-white rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.15)] border border-[#EFEFEF] overflow-hidden animate-fade-in z-[300]">
+                {/* User info */}
+                <div className="px-4 py-3 border-b border-[#EFEFEF]">
+                  <p className="text-[14px] font-bold text-[#111] truncate">{user.displayName}</p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <p className="text-[12px] text-[#767676]">@{user.username}</p>
+                    {user.role === 'admin' && (
+                      <span className="bg-[#111] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                        Admin
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Admin: reset password */}
+                {user.role === 'admin' && (
+                  <button
+                    onClick={() => { setMenuOpen(false); onResetPassword(); }}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-[#111] hover:bg-[#F0F0F0] transition-colors"
+                  >
+                    <KeyIcon />
+                    รีเซ็ตรหัสผ่านผู้ใช้
+                  </button>
+                )}
+
+                {/* Logout */}
+                <button
+                  onClick={() => { setMenuOpen(false); onLogout(); }}
+                  className="w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-[#111] hover:bg-[#F0F0F0] transition-colors border-t border-[#EFEFEF]"
+                >
+                  <LogoutIcon />
+                  ออกจากระบบ
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -66,21 +66,21 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
       className="fixed inset-0 bg-neutral-900/30 backdrop-blur-md z-[500] flex items-center justify-center p-4 animate-fade-in modal-sheet-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="glass-panel bg-white/80 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.06)] p-8 w-full max-w-[540px] max-h-[90vh] overflow-y-auto relative animate-slide-up border border-white/60 modal-sheet">
+      <div className="bg-white rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.12)] p-8 w-full max-w-[540px] max-h-[90vh] overflow-y-auto relative animate-slide-up border border-[#EFEFEF] modal-sheet">
         {/* Mobile drag handle */}
         <div className="sm:hidden w-12 h-1.5 bg-neutral-300/60 rounded-full mx-auto mb-5 -mt-3.5" />
 
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 bg-white/60 hover:bg-peach-light text-neutral-400 hover:text-peach-dark border border-cream-border rounded-full w-8 h-8 cursor-pointer text-[14px] flex items-center justify-center transition-all duration-300 shadow-xs z-10"
+          className="absolute top-4 right-4 bg-[#F0F0F0] hover:bg-[#E2E2E2] text-[#767676] hover:text-[#111] border border-[#EFEFEF] rounded-full w-8 h-8 cursor-pointer text-[14px] flex items-center justify-center transition-all duration-150 shadow-xs z-10"
           aria-label="ปิด"
         >
           ✕
         </button>
 
         <h2 className="text-[20px] font-bold text-neutral-800 mb-6 flex items-center gap-2 justify-center tracking-tight">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-peach-dark">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-[#E60023]">
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
             <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
           </svg>

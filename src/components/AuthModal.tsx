@@ -52,12 +52,12 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
       onChange={(e) => onChange(e.target.value)}
       required={required}
       minLength={minLength}
-      className="px-4 py-3 pr-12 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs"
+      className="px-4 py-3 pr-12 rounded-2xl border border-[#EFEFEF] bg-white text-[14px] text-[#111] w-full input-focus-ring placeholder-[#767676]/70 shadow-xs"
     />
     <button
       type="button"
       onClick={onToggle}
-      className="absolute right-3.5 bg-transparent border-none text-neutral-400 cursor-pointer p-1 rounded-full hover:text-peach-dark active:scale-90 transition-colors"
+      className="absolute right-3.5 bg-transparent border-none text-[#767676] cursor-pointer p-1 rounded-full hover:text-[#111] active:scale-90 transition-colors"
       aria-label="แสดงรหัสผ่าน"
     >
       {show ? <EyeOffIcon /> : <EyeIcon />}
@@ -67,7 +67,7 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-const INPUT_CLS = 'px-4 py-3 rounded-2xl border border-cream-border bg-white/85 text-[14px] text-neutral-800 w-full input-focus-ring placeholder-neutral-400/70 shadow-xs';
+const INPUT_CLS = 'px-4 py-3 rounded-2xl border border-[#EFEFEF] bg-white text-[14px] text-[#111] w-full input-focus-ring placeholder-[#767676]/70 shadow-xs';
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
@@ -152,28 +152,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       className="fixed inset-0 bg-neutral-900/30 backdrop-blur-md z-[500] flex items-center justify-center p-4 animate-fade-in modal-sheet-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="glass-panel bg-white/80 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.06)] p-8 w-full max-w-[420px] max-h-[90vh] overflow-y-auto relative animate-slide-up border border-white/60 modal-sheet">
+      <div className="bg-white rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.12)] p-8 w-full max-w-[420px] max-h-[90vh] overflow-y-auto relative animate-slide-up border border-[#EFEFEF] modal-sheet">
         {/* Mobile drag handle */}
         <div className="sm:hidden w-12 h-1.5 bg-neutral-300/60 rounded-full mx-auto mb-5 -mt-3.5" />
 
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 bg-white/60 hover:bg-peach-light text-neutral-400 hover:text-peach-dark border border-cream-border rounded-full w-8 h-8 cursor-pointer text-[14px] flex items-center justify-center transition-all duration-300 shadow-xs z-10"
+          className="absolute top-4 right-4 bg-[#F0F0F0] hover:bg-[#E2E2E2] text-[#767676] hover:text-[#111] border border-[#EFEFEF] rounded-full w-8 h-8 cursor-pointer text-[14px] flex items-center justify-center transition-all duration-150 shadow-xs z-10"
           aria-label="ปิด"
         >
           ✕
         </button>
 
         {/* Tab switcher */}
-        <div className="flex gap-1 bg-white/40 border border-cream-border rounded-full p-1 mb-6 shadow-xs">
+        <div className="flex gap-1 bg-[#F7F7F7] border border-[#EFEFEF] rounded-full p-1 mb-6 shadow-xs">
           {(['login', 'register'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => switchTab(tab)}
               className={`flex-1 py-2.5 rounded-full text-[13.5px] font-bold cursor-pointer transition-all duration-300 ${
                 activeTab === tab
-                  ? 'bg-white text-peach-dark shadow-xs border border-peach/10'
+                  ? 'bg-white text-[#111] shadow-xs border border-[#EFEFEF]'
                   : 'bg-transparent text-neutral-500 hover:text-neutral-700'
               }`}
             >
@@ -224,7 +224,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <a
                 href="#"
                 onClick={(e) => { e.preventDefault(); switchTab('register'); setLoginError(''); }}
-                className="text-peach-dark font-bold hover:underline"
+                className="text-[#E60023] font-bold hover:underline"
               >
                 สมัครสมาชิก
               </a>
@@ -302,7 +302,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <a
                 href="#"
                 onClick={(e) => { e.preventDefault(); switchTab('login'); setRegError(''); }}
-                className="text-peach-dark font-bold hover:underline"
+                className="text-[#E60023] font-bold hover:underline"
               >
                 เข้าสู่ระบบ
               </a>
