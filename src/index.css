@@ -140,6 +140,7 @@ body {
 @media (min-width: 540px)  { .masonry-grid { columns: 2; } }
 @media (min-width: 900px)  { .masonry-grid { columns: 3; } }
 @media (min-width: 1200px) { .masonry-grid { columns: 4; } }
+@media (min-width: 1536px) { .masonry-grid { columns: 5; } }
 
 .masonry-item {
   break-inside: avoid;
