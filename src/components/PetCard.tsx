@@ -41,7 +41,10 @@ export const PetCard: React.FC<PetCardProps> = ({ pet, isAdmin, onView, onEdit, 
     <div
       className="pin-card group relative rounded-3xl overflow-hidden bg-white shadow-sm hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-all duration-300"
       onClick={() => onView?.(pet)}
-      style={{ cursor: onView ? 'pointer' : 'default' }}
+      style={{ 
+        cursor: onView ? 'pointer' : 'default',
+        viewTransitionName: `card-${pet.id}` 
+      } as any}
     >
       {/* ── IMAGE AREA ─────────────────────────────────────────────────── */}
       <div className={`relative overflow-hidden bg-cream-dark ${pet.imageUrl ? placeholderBg : ''}`}>

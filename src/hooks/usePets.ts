@@ -72,8 +72,20 @@ export function usePets(): UsePetsReturn {
     if (!window.confirm('ยืนยันการลบ? การกระทำนี้ไม่สามารถย้อนกลับได้')) return;
     try {
       await PetsRepository.deletePet(id);
-      setPets((prev) => prev.filter((p) => p.id !== id));
-      setTotalCount((prev) => Math.max(0, prev - 1));
+
+      const updateState = () => {
+        setPets((prev) => prev.filter((p) => p.id !== id));
+        setTotalCount((prev) => Math.max(0, prev - 1));
+      };
+
+      if (document.startViewTransition) {
+        document.startViewTransition(() => {
+          // React state updates are batched, startViewTransition will capture the DOM before and after
+          updateState();
+        });
+      } else {
+        updateState();
+      }
     } catch (err) {
       setToastError(getErrorMessage(err) || 'ลบไม่สำเร็จ');
     }
