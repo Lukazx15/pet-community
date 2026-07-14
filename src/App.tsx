@@ -24,6 +24,7 @@ export default function App() {
   const [editingPet, setEditingPet] = useState<Pet | null>(null);
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
   const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
+  const [colCount, setColCount] = useState(5);
 
   // ── Pets logic (extracted to hook) ─────────────────────────────────────────
   const {
@@ -64,6 +65,27 @@ export default function App() {
     window.addEventListener('auth_session_expired', handleSessionExpired);
     return () => window.removeEventListener('auth_session_expired', handleSessionExpired);
   }, [navigate]);
+
+  // Handle responsive column count for perfectly centered masonry
+  useEffect(() => {
+    const updateCols = () => {
+      const w = window.innerWidth;
+      if (w >= 1536) setColCount(5);
+      else if (w >= 1200) setColCount(4);
+      else if (w >= 900) setColCount(3);
+      else if (w >= 540) setColCount(2);
+      else setColCount(2);
+    };
+    updateCols();
+    window.addEventListener('resize', updateCols);
+    return () => window.removeEventListener('resize', updateCols);
+  }, []);
+
+  // Split pets into columns (avoids empty column white space on the right)
+  const petColumns: Pet[][] = Array.from({ length: colCount }, () => []);
+  pets.forEach((pet, i) => {
+    petColumns[i % colCount].push(pet);
+  });
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
   const showToast = (message: string, type: ToastType = 'default') => {
@@ -184,20 +206,24 @@ export default function App() {
               {/* ── MASONRY GRID ─────────────────────────────────────────── */}
               <main className="max-w-[1400px] mx-auto px-3 md:px-6 pt-4 pb-20 animate-fade-slide">
                 {isLoading && pets.length === 0 ? (
-                  <div className="masonry-grid">
-                    {Array.from({ length: 10 }).map((_, idx) => (
-                      <div key={idx} className="masonry-item overflow-hidden animate-pulse">
-                        <div
-                          className="w-full bg-[#E9E9E9]"
-                          style={{ height: `${180 + (idx % 4) * 40}px`, borderRadius: '16px' }}
-                        />
-                        <div className="px-1 pt-2 space-y-1.5">
-                          <div className="h-3.5 bg-[#E9E9E9] rounded-lg w-3/4" />
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-5 h-5 rounded-full bg-[#E9E9E9]" />
-                            <div className="h-3 bg-[#E9E9E9] rounded-lg w-1/2" />
+                  <div className="flex justify-center items-start gap-3 md:gap-4 max-w-full mx-auto">
+                    {Array.from({ length: colCount }).map((_, colIdx) => (
+                      <div key={colIdx} className="flex flex-col gap-3 md:gap-4 flex-1 max-w-[280px]">
+                        {Array.from({ length: 3 }).map((_, idx) => (
+                          <div key={idx} className="overflow-hidden animate-pulse">
+                            <div
+                              className="w-full bg-[#E9E9E9]"
+                              style={{ height: `${180 + ((colIdx + idx) % 4) * 40}px`, borderRadius: '16px' }}
+                            />
+                            <div className="px-1 pt-2 space-y-1.5">
+                              <div className="h-3.5 bg-[#E9E9E9] rounded-lg w-3/4" />
+                              <div className="flex items-center gap-1.5">
+                                <div className="w-5 h-5 rounded-full bg-[#E9E9E9]" />
+                                <div className="h-3 bg-[#E9E9E9] rounded-lg w-1/2" />
+                              </div>
+                            </div>
                           </div>
-                        </div>
+                        ))}
                       </div>
                     ))}
                   </div>
@@ -223,16 +249,20 @@ export default function App() {
                   </div>
                 ) : (
                   <>
-                    <div className="masonry-grid">
-                      {pets.map((pet) => (
-                        <div key={pet.id} className="masonry-item">
-                          <PetCard
-                            pet={pet}
-                            isAdmin={user?.role === 'admin'}
-                            onView={handleViewPet}
-                            onEdit={setEditingPet}
-                            onDelete={handleDeletePet}
-                          />
+                    <div className="flex justify-center items-start gap-3 md:gap-4 max-w-full mx-auto">
+                      {petColumns.filter(c => c.length > 0).map((col, colIdx) => (
+                        <div key={colIdx} className="flex flex-col gap-3 md:gap-4 flex-1 max-w-[280px]">
+                          {col.map((pet) => (
+                            <div key={pet.id} className="animate-cardIn">
+                              <PetCard
+                                pet={pet}
+                                isAdmin={user?.role === 'admin'}
+                                onView={handleViewPet}
+                                onEdit={setEditingPet}
+                                onDelete={handleDeletePet}
+                              />
+                            </div>
+                          ))}
                         </div>
                       ))}
                     </div>
