@@ -11,6 +11,10 @@ export class PetsRepository {
     return apiCall<{ data: Pet[]; meta: { hasMore: boolean; total: number } }>(`/pets?${params}`);
   }
 
+  static async getPetById(id: string) {
+    return apiCall<Pet>(`/pets/${id}`);
+  }
+
   static async createPet(formData: FormData) {
     return apiCall<Pet>('/pets', { method: 'POST', body: formData });
   }

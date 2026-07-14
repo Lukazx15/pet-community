@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { PetCard } from './components/PetCard';
 import { PetForm } from './components/PetForm';
@@ -22,13 +23,14 @@ const PAW_PARTICLES = [
 ];
 
 export default function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   // ── View & Modal state ──────────────────────────────────────────────────────
-  const [currentView, setCurrentView] = useState<ViewType>('dataView');
   const [user, setUser] = useState<User | null>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authTab, setAuthTab] = useState<AuthTab>('login');
   const [editingPet, setEditingPet] = useState<Pet | null>(null);
-  const [selectedPet, setSelectedPet] = useState<Pet | null>(null);
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
   const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
 
@@ -65,12 +67,12 @@ export default function App() {
 
     const handleSessionExpired = () => {
       setUser(null);
-      setCurrentView('dataView');
+      navigate('/');
       showToast('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่', 'error');
     };
     window.addEventListener('auth_session_expired', handleSessionExpired);
     return () => window.removeEventListener('auth_session_expired', handleSessionExpired);
-  }, []);
+  }, [navigate]);
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
   const showToast = (message: string, type: ToastType = 'default') => {
@@ -96,20 +98,18 @@ export default function App() {
   };
 
   const handleViewPet = (pet: Pet) => {
-    setSelectedPet(pet);
-    setCurrentView('detailView');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleBackFromDetail = () => {
-    setSelectedPet(null);
-    setCurrentView('dataView');
+    navigate(`/pets/${pet.id}`);
   };
 
   const handleDeleteFromDetail = async (id: string) => {
     await handleDeletePet(id);
-    handleBackFromDetail();
+    navigate('/');
   };
+
+  // Derive currentView from location for legacy props
+  let currentView: ViewType = 'dataView';
+  if (location.pathname === '/pets/new') currentView = 'formView';
+  if (location.pathname.startsWith('/pets/') && location.pathname !== '/pets/new') currentView = 'detailView';
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
@@ -124,8 +124,8 @@ export default function App() {
         <Navbar
           currentView={currentView}
           setCurrentView={(v) => {
-            setSelectedPet(null);
-            setCurrentView(v);
+            if (v === 'dataView') navigate('/');
+            if (v === 'formView') navigate('/pets/new');
           }}
           user={user}
           onOpenAuth={handleOpenAuth}
@@ -164,164 +164,162 @@ export default function App() {
           </div>
         )}
 
-        {/* ── DETAIL VIEW ─────────────────────────────────────────────────── */}
-        {currentView === 'detailView' && selectedPet && (
-          <PetDetail
-            pet={selectedPet}
-            allPets={pets}
-            isAdmin={user?.role === 'admin'}
-            onBack={handleBackFromDetail}
-            onEdit={setEditingPet}
-            onDelete={handleDeleteFromDetail}
-            onSelectPet={handleViewPet}
-          />
-        )}
-
-        {/* ── DATA VIEW ───────────────────────────────────────────────────── */}
-        {currentView === 'dataView' && (
-          <div className="animate-fade-in pb-24 md:pb-0">
-            {/* ── HERO ─────────────────────────────────────────────────── */}
-            <header className="relative text-center py-10 px-4 max-w-2xl mx-auto hero-section overflow-hidden">
-              {PAW_PARTICLES.map((p, i) => (
-                <span
-                  key={i}
-                  className="paw-particle"
-                  style={{
-                    left: p.left,
-                    bottom: '-10px',
-                    ['--delay' as any]: p.delay,
-                    ['--duration' as any]: p.dur,
-                  }}
-                >
-                  🐾
+        <Routes>
+          <Route path="/" element={
+            <div className="animate-fade-in pb-24 md:pb-0">
+              {/* ── HERO ─────────────────────────────────────────────────── */}
+              <header className="relative text-center py-10 px-4 max-w-2xl mx-auto hero-section overflow-hidden">
+                {PAW_PARTICLES.map((p, i) => (
+                  <span
+                    key={i}
+                    className="paw-particle"
+                    style={{
+                      left: p.left,
+                      bottom: '-10px',
+                      ['--delay' as any]: p.delay,
+                      ['--duration' as any]: p.dur,
+                    }}
+                  >
+                    🐾
+                  </span>
+                ))}
+                <span className="hero-badge inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-peach-light text-peach-dark text-[11.5px] font-bold tracking-widest uppercase mb-3 border border-peach/15 shadow-sm">
+                  🐾 Community Hub
                 </span>
-              ))}
-              <span className="hero-badge inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-peach-light text-peach-dark text-[11.5px] font-bold tracking-widest uppercase mb-3 border border-peach/15 shadow-sm">
-                🐾 Community Hub
-              </span>
-              <h1 className="hero-title text-[28px] md:text-[40px] font-black leading-tight tracking-tight mb-2 bg-gradient-to-r from-peach-dark via-pastel-purple-dark to-indigo-500 bg-clip-text text-transparent">
-                ฐานข้อมูลสัตว์เลี้ยงในชุมชน
-              </h1>
-              <p className="hero-subtitle text-neutral-500 text-[14px] md:text-[15px] leading-relaxed">
-                ค้นหารายชื่อ หรือขึ้นทะเบียนสัตว์เลี้ยงของคุณเพื่อการดูแลและความปลอดภัยร่วมกัน
-              </p>
-            </header>
+                <h1 className="hero-title text-[28px] md:text-[40px] font-black leading-tight tracking-tight mb-2 bg-gradient-to-r from-peach-dark via-pastel-purple-dark to-indigo-500 bg-clip-text text-transparent">
+                  ฐานข้อมูลสัตว์เลี้ยงในชุมชน
+                </h1>
+                <p className="hero-subtitle text-neutral-500 text-[14px] md:text-[15px] leading-relaxed">
+                  ค้นหารายชื่อ หรือขึ้นทะเบียนสัตว์เลี้ยงของคุณเพื่อการดูแลและความปลอดภัยร่วมกัน
+                </p>
+              </header>
 
-            {/* ── FILTER CHIPS + COUNT ──────────────────────────────────── */}
-            <div className="sticky top-[114px] md:top-[68px] z-50 bg-cream/80 backdrop-blur-xl border-b border-cream-border/60 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
-              <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar">
-                <div className="flex items-center gap-2 shrink-0">
-                  {FILTER_TABS.map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setPetTypeFilter(tab.id)}
-                      className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-semibold border transition-all duration-200 whitespace-nowrap cursor-pointer hover:-translate-y-[1px] active:translate-y-0 ${
-                        petTypeFilter === tab.id
-                          ? 'bg-neutral-800 text-white border-neutral-800 shadow-md'
-                          : 'bg-white text-neutral-600 border-cream-border hover:border-neutral-300 hover:bg-neutral-50 shadow-sm'
-                      }`}
-                    >
-                      <span>{tab.emoji}</span>
-                      <span>{tab.label}</span>
-                    </button>
-                  ))}
+              {/* ── FILTER CHIPS + COUNT ──────────────────────────────────── */}
+              <div className="sticky top-[114px] md:top-[68px] z-50 bg-cream/80 backdrop-blur-xl border-b border-cream-border/60 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+                <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar">
+                  <div className="flex items-center gap-2 shrink-0">
+                    {FILTER_TABS.map((tab) => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setPetTypeFilter(tab.id)}
+                        className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] font-semibold border transition-all duration-200 whitespace-nowrap cursor-pointer hover:-translate-y-[1px] active:translate-y-0 ${
+                          petTypeFilter === tab.id
+                            ? 'bg-neutral-800 text-white border-neutral-800 shadow-md'
+                            : 'bg-white text-neutral-600 border-cream-border hover:border-neutral-300 hover:bg-neutral-50 shadow-sm'
+                        }`}
+                      >
+                        <span>{tab.emoji}</span>
+                        <span>{tab.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="h-5 w-px bg-cream-border shrink-0 mx-1" />
+                  <span className="shrink-0 text-[12px] text-neutral-400 font-medium whitespace-nowrap">
+                    {isLoading && pets.length === 0 ? '...' : `${totalCount.toLocaleString('th-TH')} ตัว`}
+                  </span>
                 </div>
-                <div className="h-5 w-px bg-cream-border shrink-0 mx-1" />
-                <span className="shrink-0 text-[12px] text-neutral-400 font-medium whitespace-nowrap">
-                  {isLoading && pets.length === 0 ? '...' : `${totalCount.toLocaleString('th-TH')} ตัว`}
-                </span>
               </div>
-            </div>
 
-            {/* ── MASONRY GRID ─────────────────────────────────────────── */}
-            <main className="max-w-[1400px] mx-auto px-4 md:px-6 pt-6 pb-20 animate-fade-slide">
-              {isLoading && pets.length === 0 ? (
-                <div className="masonry-grid">
-                  {Array.from({ length: 10 }).map((_, idx) => (
-                    <div key={idx} className="masonry-item bg-white rounded-3xl overflow-hidden shadow-sm animate-pulse">
-                      <div className="w-full bg-neutral-200/60" style={{ height: `${180 + (idx % 4) * 40}px` }} />
-                      <div className="p-4 space-y-2.5">
-                        <div className="h-4 bg-neutral-200/60 rounded-lg w-2/3" />
-                        <div className="h-3 bg-neutral-200/60 rounded-lg w-full" />
-                        <div className="h-3 bg-neutral-200/60 rounded-lg w-4/5" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : pets.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-28 text-center gap-4">
-                  <div className="w-20 h-20 rounded-full bg-cream-dark flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 text-neutral-300">
-                      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-[16px] font-bold text-neutral-700">ไม่พบสัตว์เลี้ยงที่ตรงกัน</p>
-                    <p className="text-[13px] text-neutral-400 mt-1">ลองเปลี่ยนคำค้นหา หรือใช้ตัวกรองอื่น</p>
-                  </div>
-                  {(searchTerm || petTypeFilter !== 'all') && (
-                    <button
-                      onClick={() => { setSearchTerm(''); setPetTypeFilter('all'); }}
-                      className="mt-1 px-5 py-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-[13px] font-semibold transition-all cursor-pointer"
-                    >
-                      ล้างตัวกรอง
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <>
+              {/* ── MASONRY GRID ─────────────────────────────────────────── */}
+              <main className="max-w-[1400px] mx-auto px-4 md:px-6 pt-6 pb-20 animate-fade-slide">
+                {isLoading && pets.length === 0 ? (
                   <div className="masonry-grid">
-                    {pets.map((pet) => (
-                      <div key={pet.id} className="masonry-item">
-                        <PetCard
-                          pet={pet}
-                          isAdmin={user?.role === 'admin'}
-                          onView={handleViewPet}
-                          onEdit={setEditingPet}
-                          onDelete={handleDeletePet}
-                        />
+                    {Array.from({ length: 10 }).map((_, idx) => (
+                      <div key={idx} className="masonry-item bg-white rounded-3xl overflow-hidden shadow-sm animate-pulse">
+                        <div className="w-full bg-neutral-200/60" style={{ height: `${180 + (idx % 4) * 40}px` }} />
+                        <div className="p-4 space-y-2.5">
+                          <div className="h-4 bg-neutral-200/60 rounded-lg w-2/3" />
+                          <div className="h-3 bg-neutral-200/60 rounded-lg w-full" />
+                          <div className="h-3 bg-neutral-200/60 rounded-lg w-4/5" />
+                        </div>
                       </div>
                     ))}
                   </div>
-
-                  {hasMore && (
-                    <div className="flex justify-center pt-10">
-                      <button
-                        onClick={() => setPage((prev) => prev + 1)}
-                        disabled={isLoading}
-                        className="px-8 py-3 rounded-full border border-neutral-200 bg-white text-neutral-700 text-[14px] font-semibold hover:bg-neutral-50 hover:border-neutral-300 hover:-translate-y-[1px] active:translate-y-0 transition-all duration-200 shadow-sm cursor-pointer disabled:opacity-50 flex items-center gap-2"
-                      >
-                        {isLoading ? (
-                          <>
-                            <span className="w-4 h-4 rounded-full border-2 border-neutral-300 border-t-neutral-600 animate-spin" />
-                            กำลังโหลด...
-                          </>
-                        ) : (
-                          <>โหลดเพิ่มเติม <span className="text-peach-dark">🐾</span></>
-                        )}
-                      </button>
+                ) : pets.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-28 text-center gap-4">
+                    <div className="w-20 h-20 rounded-full bg-cream-dark flex items-center justify-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 text-neutral-300">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                      </svg>
                     </div>
-                  )}
-                </>
-              )}
-            </main>
-          </div>
-        )}
+                    <div>
+                      <p className="text-[16px] font-bold text-neutral-700">ไม่พบสัตว์เลี้ยงที่ตรงกัน</p>
+                      <p className="text-[13px] text-neutral-400 mt-1">ลองเปลี่ยนคำค้นหา หรือใช้ตัวกรองอื่น</p>
+                    </div>
+                    {(searchTerm || petTypeFilter !== 'all') && (
+                      <button
+                        onClick={() => { setSearchTerm(''); setPetTypeFilter('all'); }}
+                        className="mt-1 px-5 py-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-[13px] font-semibold transition-all cursor-pointer"
+                      >
+                        ล้างตัวกรอง
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <div className="masonry-grid">
+                      {pets.map((pet) => (
+                        <div key={pet.id} className="masonry-item">
+                          <PetCard
+                            pet={pet}
+                            isAdmin={user?.role === 'admin'}
+                            onView={handleViewPet}
+                            onEdit={setEditingPet}
+                            onDelete={handleDeletePet}
+                          />
+                        </div>
+                      ))}
+                    </div>
 
-        {/* ── FORM VIEW ───────────────────────────────────────────────────── */}
-        {currentView === 'formView' && (
-          <div className="max-w-[1400px] mx-auto px-4 md:px-8 pt-8 pb-24 sm:pb-8 animate-fade-slide">
-            <PetForm
-              isLoggedIn={!!user}
-              onOpenAuth={() => handleOpenAuth('login')}
-              onSuccess={() => {
-                setCurrentView('dataView');
-                refetch();
-              }}
-              onShowToast={showToast}
+                    {hasMore && (
+                      <div className="flex justify-center pt-10">
+                        <button
+                          onClick={() => setPage((prev) => prev + 1)}
+                          disabled={isLoading}
+                          className="px-8 py-3 rounded-full border border-neutral-200 bg-white text-neutral-700 text-[14px] font-semibold hover:bg-neutral-50 hover:border-neutral-300 hover:-translate-y-[1px] active:translate-y-0 transition-all duration-200 shadow-sm cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                        >
+                          {isLoading ? (
+                            <>
+                              <span className="w-4 h-4 rounded-full border-2 border-neutral-300 border-t-neutral-600 animate-spin" />
+                              กำลังโหลด...
+                            </>
+                          ) : (
+                            <>โหลดเพิ่มเติม <span className="text-peach-dark">🐾</span></>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </main>
+            </div>
+          } />
+
+          <Route path="/pets/new" element={
+            <div className="max-w-[1400px] mx-auto px-4 md:px-8 pt-8 pb-24 sm:pb-8 animate-fade-slide">
+              <PetForm
+                isLoggedIn={!!user}
+                onOpenAuth={() => handleOpenAuth('login')}
+                onSuccess={() => {
+                  navigate('/');
+                  refetch();
+                }}
+                onShowToast={showToast}
+              />
+            </div>
+          } />
+
+          <Route path="/pets/:id" element={
+            <PetDetail
+              allPets={pets}
+              isAdmin={user?.role === 'admin'}
+              onBack={() => navigate('/')}
+              onEdit={setEditingPet}
+              onDelete={handleDeleteFromDetail}
+              onSelectPet={handleViewPet}
             />
-          </div>
-        )}
+          } />
+        </Routes>
       </div>
 
       {/* ── MODALS ───────────────────────────────────────────────────────── */}
@@ -353,7 +351,10 @@ export default function App() {
       <BottomTabBar
         currentView={currentView}
         user={user}
-        onNavigate={(v) => { setSelectedPet(null); setCurrentView(v); }}
+        onNavigate={(v) => {
+          if (v === 'dataView') navigate('/');
+          if (v === 'formView') navigate('/pets/new');
+        }}
         onOpenAuth={handleOpenAuth}
         onLogout={handleLogout}
         onResetPassword={() => setIsResetPasswordOpen(true)}

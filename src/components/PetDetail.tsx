@@ -1,5 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Pet } from '../utils/api';
+import { PetsRepository } from '../infrastructure/repositories/PetsRepository';
 
 // ── Badge config (same as PetCard) ────────────────────────────────────────────
 const BADGE: Record<string, { bg: string; text: string; emoji: string }> = {
@@ -63,7 +65,6 @@ const MiniCard: React.FC<MiniCardProps> = ({ pet, isActive, onClick }) => {
 
 // ── Main component ────────────────────────────────────────────────────────────
 interface PetDetailProps {
-  pet: Pet;
   allPets: Pet[];
   isAdmin: boolean;
   onBack: () => void;
@@ -73,7 +74,6 @@ interface PetDetailProps {
 }
 
 export const PetDetail: React.FC<PetDetailProps> = ({
-  pet,
   allPets,
   isAdmin,
   onBack,
@@ -81,7 +81,51 @@ export const PetDetail: React.FC<PetDetailProps> = ({
   onDelete,
   onSelectPet,
 }) => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [pet, setPet] = useState<Pet | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadPet() {
+      if (!id) return;
+      setLoading(true);
+      // Try to find it in allPets first
+      const found = allPets.find(p => p.id === id);
+      if (found) {
+        setPet(found);
+        setLoading(false);
+      } else {
+        // Fetch from API
+        try {
+          const fetched = await PetsRepository.getPetById(id);
+          setPet(fetched);
+        } catch (error) {
+          console.error("Failed to fetch pet", error);
+        } finally {
+          setLoading(false);
+        }
+      }
+    }
+    loadPet();
+  }, [id, allPets]);
+
   const stripRef = useRef<HTMLDivElement>(null);
+
+  if (loading) {
+    return <div className="text-center py-20 text-neutral-500">กำลังโหลดข้อมูล...</div>;
+  }
+
+  if (!pet) {
+    return (
+      <div className="text-center py-20">
+        <p className="text-neutral-500 mb-4">ไม่พบข้อมูลสัตว์เลี้ยง</p>
+        <button onClick={() => navigate('/')} className="px-4 py-2 bg-peach-dark text-white rounded-full">
+          กลับหน้าหลัก
+        </button>
+      </div>
+    );
+  }
 
   const badge = BADGE[pet.petType] ?? DEFAULT_BADGE;
   const placeholderBg = PASTEL_BG[nameToIndex(pet.petName)];
