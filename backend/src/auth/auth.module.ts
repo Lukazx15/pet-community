@@ -6,6 +6,8 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './jwt.strategy';
 import { PrismaModule } from '../prisma/prisma.module';
+import { IUsersRepository } from './interfaces/users.repository.interface';
+import { PrismaUsersRepository } from './infrastructure/prisma-users.repository';
 
 @Module({
   imports: [
@@ -21,7 +23,14 @@ import { PrismaModule } from '../prisma/prisma.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [
+    AuthService, 
+    JwtStrategy,
+    {
+      provide: IUsersRepository,
+      useClass: PrismaUsersRepository,
+    }
+  ],
   exports: [AuthService],
 })
 export class AuthModule {}

@@ -1,30 +1,19 @@
 import {
   Injectable,
-  BadRequestException,
   NotFoundException,
+  Inject,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { PrismaService } from '../prisma/prisma.service';
 import { CreatePetDto } from './dto/create-pet.dto';
 import { UpdatePetDto } from './dto/update-pet.dto';
-
-const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+import { IPetsRepository } from './interfaces/pets.repository.interface';
+import { IStorageService } from './interfaces/storage.service.interface';
 
 @Injectable()
 export class PetsService {
-  private supabase: SupabaseClient;
-
   constructor(
-    private prisma: PrismaService,
-    private config: ConfigService,
-  ) {
-    this.supabase = createClient(
-      this.config.get<string>('SUPABASE_URL') as string,
-      this.config.get<string>('SUPABASE_SERVICE_KEY') as string,
-    );
-  }
+    @Inject(IPetsRepository) private readonly petsRepository: IPetsRepository,
+    @Inject(IStorageService) private readonly storageService: IStorageService,
+  ) {}
 
   // ─── Read ───────────────────────────────────────────────────────────────────
 
@@ -36,39 +25,11 @@ export class PetsService {
   }) {
     const page = Math.max(1, query.page ?? 1);
     const limit = Math.min(50, Math.max(1, query.limit ?? 10));
-    const skip = (page - 1) * limit;
 
-    const where: any = {};
-
-    if (query.type && query.type !== 'all') {
-      where.petType = query.type;
-    }
-
-    if (query.search) {
-      where.OR = [
-        { petName: { contains: query.search, mode: 'insensitive' } },
-        { ownerName: { contains: query.search, mode: 'insensitive' } },
-        { zone: { contains: query.search, mode: 'insensitive' } },
-      ];
-    }
-
-    const [total, pets] = await Promise.all([
-      this.prisma.pet.count({ where }),
-      this.prisma.pet.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limit,
-        include: {
-          user: {
-            select: { displayName: true, role: true },
-          },
-        },
-      }),
-    ]);
+    const { data, total } = await this.petsRepository.findAll(query);
 
     return {
-      data: pets,
+      data,
       meta: {
         total,
         page,
@@ -80,10 +41,7 @@ export class PetsService {
   }
 
   async findOne(id: string) {
-    const pet = await this.prisma.pet.findUnique({
-      where: { id },
-      include: { user: { select: { displayName: true } } },
-    });
+    const pet = await this.petsRepository.findOne(id);
     if (!pet) throw new NotFoundException('Pet not found');
     return pet;
   }
@@ -98,20 +56,18 @@ export class PetsService {
     let imageUrl: string | null = null;
 
     if (file) {
-      imageUrl = await this.uploadImage(file);
+      imageUrl = await this.storageService.uploadImage(file);
     }
 
-    return this.prisma.pet.create({
-      data: {
-        petName: dto.petName,
-        petType: dto.petType,
-        ownerName: dto.ownerName,
-        zone: dto.zone,
-        phone: dto.phone,
-        description: dto.description ?? '',
-        imageUrl,
-        userId,
-      },
+    return this.petsRepository.create({
+      petName: dto.petName,
+      petType: dto.petType,
+      ownerName: dto.ownerName,
+      zone: dto.zone,
+      phone: dto.phone,
+      description: dto.description ?? '',
+      imageUrl,
+      userId,
     });
   }
 
@@ -126,53 +82,18 @@ export class PetsService {
     let imageUrl = existing.imageUrl;
 
     if (file) {
-      imageUrl = await this.uploadImage(file);
+      imageUrl = await this.storageService.uploadImage(file);
     }
 
-    return this.prisma.pet.update({
-      where: { id },
-      data: { ...dto, imageUrl },
-    });
+    return this.petsRepository.update(id, { ...dto, imageUrl });
   }
 
   // ─── Delete ─────────────────────────────────────────────────────────────────
 
   async remove(id: string) {
     await this.findOne(id);
-    await this.prisma.pet.delete({ where: { id } });
+    await this.petsRepository.remove(id);
     return { message: 'Pet deleted successfully' };
   }
-
-  // ─── Private Helpers ────────────────────────────────────────────────────────
-
-  private async uploadImage(file: Express.Multer.File): Promise<string> {
-    if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
-      throw new BadRequestException(
-        'Only JPEG, PNG, and WEBP images are allowed',
-      );
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      throw new BadRequestException('Image must not exceed 5 MB');
-    }
-
-    const ext = file.originalname.split('.').pop() ?? 'jpg';
-    const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-
-    const { error } = await this.supabase.storage
-      .from('pet-images')
-      .upload(fileName, file.buffer, {
-        contentType: file.mimetype,
-        upsert: false,
-      });
-
-    if (error) {
-      throw new BadRequestException(`Image upload failed: ${error.message}`);
-    }
-
-    const { data } = this.supabase.storage
-      .from('pet-images')
-      .getPublicUrl(fileName);
-
-    return data.publicUrl;
-  }
 }
+

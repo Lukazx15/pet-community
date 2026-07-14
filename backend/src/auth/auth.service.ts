@@ -3,11 +3,12 @@ import {
   ConflictException,
   UnauthorizedException,
   NotFoundException,
+  Inject,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { Role } from '@prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
+import { IUsersRepository } from './interfaces/users.repository.interface';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
@@ -18,41 +19,35 @@ const ADMIN_USERNAME = 'admin';
 @Injectable()
 export class AuthService {
   constructor(
-    private prisma: PrismaService,
+    @Inject(IUsersRepository) private readonly usersRepository: IUsersRepository,
     private jwtService: JwtService,
   ) {}
 
   async register(dto: RegisterDto) {
-    const exists = await this.prisma.user.findUnique({
-      where: { username: dto.username },
-    });
+    const exists = await this.usersRepository.findByUsername(dto.username);
     if (exists) {
       throw new ConflictException('Username already registered');
     }
 
-    const totalUsers = await this.prisma.user.count();
+    const totalUsers = await this.usersRepository.count();
     // First registered user OR admin username gets admin role
     const role: Role =
       totalUsers === 0 || dto.username === ADMIN_USERNAME ? Role.admin : Role.user;
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-    const user = await this.prisma.user.create({
-      data: {
-        username: dto.username,
-        password: hashedPassword,
-        displayName: dto.displayName,
-        role,
-      },
+    const user = await this.usersRepository.create({
+      username: dto.username,
+      password: hashedPassword,
+      displayName: dto.displayName,
+      role,
     });
 
     return this.signToken(user);
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { username: dto.username },
-    });
+    const user = await this.usersRepository.findByUsername(dto.username);
 
     if (!user) {
       throw new UnauthorizedException('Invalid username or password');
@@ -67,18 +62,13 @@ export class AuthService {
   }
 
   async resetPassword(dto: ResetPasswordDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { username: dto.username },
-    });
+    const user = await this.usersRepository.findByUsername(dto.username);
     if (!user) {
       throw new NotFoundException(`ไม่พบผู้ใช้ "${dto.username}"`);
     }
 
     const hashedPassword = await bcrypt.hash(dto.newPassword, 10);
-    await this.prisma.user.update({
-      where: { username: dto.username },
-      data: { password: hashedPassword },
-    });
+    await this.usersRepository.update(dto.username, { password: hashedPassword });
 
     return { message: `รีเซ็ตรหัสผ่านของ "${dto.username}" เรียบร้อย` };
   }
@@ -86,7 +76,7 @@ export class AuthService {
   private signToken(user: {
     id: string;
     username: string;
-    role: Role;           // ✅ Use Prisma enum type, not plain string
+    role: Role;
     displayName: string;
   }) {
     const payload = {
@@ -107,3 +97,4 @@ export class AuthService {
     };
   }
 }
+

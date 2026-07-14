@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { apiCall, getErrorMessage } from '../utils/api';
-import { Pet, ToastType, PET_TYPE_OPTIONS } from '../types';
+import { getErrorMessage } from '../utils/api';
+import { PetsRepository } from '../infrastructure/repositories/PetsRepository';
+import { ToastType, PET_TYPE_OPTIONS } from '../types';
 import { useImageUpload } from '../hooks/useImageUpload';
 import { FormField } from './shared/FormField';
 import { ImageUploader } from './shared/ImageUploader';
@@ -62,7 +63,7 @@ export const PetForm: React.FC<PetFormProps> = ({
       formData.append('description', description);
       if (imageUpload.selectedFile) formData.append('image', imageUpload.selectedFile);
 
-      await apiCall<Pet>('/pets', { method: 'POST', body: formData });
+      await PetsRepository.createPet(formData);
 
       resetForm();
       onShowToast('บันทึกข้อมูลเรียบร้อย!', 'success');

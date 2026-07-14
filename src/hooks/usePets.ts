@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Pet, apiCall, getErrorMessage } from '../utils/api';
+import { Pet, getErrorMessage } from '../utils/api';
+import { PetsRepository } from '../infrastructure/repositories/PetsRepository';
 
 const LIMIT = 12;
 
@@ -40,14 +41,11 @@ export function usePets(): UsePetsReturn {
   const fetchPets = useCallback(async (targetPage: number, replace: boolean) => {
     setIsLoading(true);
     try {
-      const params = new URLSearchParams({
-        page: String(targetPage),
-        limit: String(LIMIT),
-        type: petTypeFilter,
-        ...(debouncedSearch ? { search: debouncedSearch } : {}),
-      });
-      const response = await apiCall<{ data: Pet[]; meta: { hasMore: boolean; total: number } }>(
-        `/pets?${params}`
+      const response = await PetsRepository.getPets(
+        targetPage,
+        LIMIT,
+        petTypeFilter,
+        debouncedSearch
       );
       setPets((prev) => (replace ? response.data : [...prev, ...response.data]));
       setHasMore(response.meta.hasMore);
@@ -73,7 +71,7 @@ export function usePets(): UsePetsReturn {
   const handleDeletePet = async (id: string) => {
     if (!window.confirm('ยืนยันการลบ? การกระทำนี้ไม่สามารถย้อนกลับได้')) return;
     try {
-      await apiCall(`/pets/${id}`, { method: 'DELETE' });
+      await PetsRepository.deletePet(id);
       setPets((prev) => prev.filter((p) => p.id !== id));
       setTotalCount((prev) => Math.max(0, prev - 1));
     } catch (err) {

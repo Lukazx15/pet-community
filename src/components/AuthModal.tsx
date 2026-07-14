@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { apiCall, saveAuth, getErrorMessage } from '../utils/api';
+import { saveAuth, getErrorMessage } from '../utils/api';
+import { AuthRepository } from '../infrastructure/repositories/AuthRepository';
 import { AuthResponse, AuthTab } from '../types';
 import { FormField } from './shared/FormField';
 import { ErrorAlert } from './shared/ErrorAlert';
@@ -100,11 +101,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setLoginError('');
     setIsLoggingIn(true);
     try {
-      const data = await apiCall<AuthResponse>('/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: loginUsername, password: loginPassword }),
-      });
+      const data = await AuthRepository.login({ username: loginUsername, password: loginPassword });
       saveAuth(data);
       onSuccess(data);
       onClose();
@@ -135,14 +132,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     setIsRegistering(true);
     try {
-      const data = await apiCall<AuthResponse>('/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: usernameTrimmed,
-          password: regPassword,
-          displayName: regDisplayName,
-        }),
+      const data = await AuthRepository.register({
+        username: usernameTrimmed,
+        password: regPassword,
+        displayName: regDisplayName,
       });
       saveAuth(data);
       onSuccess(data);

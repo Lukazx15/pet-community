@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Pet, apiCall, getErrorMessage } from '../utils/api';
+import { Pet, getErrorMessage } from '../utils/api';
+import { PetsRepository } from '../infrastructure/repositories/PetsRepository';
 import { ToastType, PET_TYPE_OPTIONS } from '../types';
 import { useImageUpload } from '../hooks/useImageUpload';
 import { FormField } from './shared/FormField';
@@ -48,7 +49,7 @@ export const EditPetModal: React.FC<EditPetModalProps> = ({
       // Fetch automatically sets Content-Type with boundary for FormData
       if (imageUpload.selectedFile) formData.append('image', imageUpload.selectedFile);
 
-      await apiCall<Pet>(`/pets/${pet.id}`, { method: 'PATCH', body: formData });
+      await PetsRepository.updatePet(pet.id, formData);
 
       onShowToast('แก้ไขข้อมูลเรียบร้อย', 'success');
       onSuccess();

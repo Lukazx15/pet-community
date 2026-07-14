@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { apiCall, getErrorMessage } from '../utils/api';
+import { getErrorMessage } from '../utils/api';
+import { AuthRepository } from '../infrastructure/repositories/AuthRepository';
 import { ToastType } from '../types';
 import { FormField } from './shared/FormField';
 import { ErrorAlert } from './shared/ErrorAlert';
@@ -43,11 +44,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const res = await apiCall<{ message: string }>('/auth/reset-password', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: username.trim(), newPassword }),
-      });
+      const res = await AuthRepository.resetPassword({ username: username.trim(), newPassword });
       onShowToast(res.message, 'success');
       onClose();
     } catch (err) {
