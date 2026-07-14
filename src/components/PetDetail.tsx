@@ -275,13 +275,27 @@ export const PetDetail: React.FC<PetDetailProps> = ({
         {/* CTA — call button */}
         <a
           href={`tel:${pet.phone}`}
-          className="w-full bg-gradient-to-r from-peach to-peach-dark text-white rounded-2xl py-3.5 text-[14px] font-bold transition-all duration-300 inline-flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(226,123,102,0.20)] hover:shadow-[0_10px_25px_rgba(226,123,102,0.30)] hover:-translate-y-[1px] active:translate-y-0 mb-6"
+          className={`w-full bg-gradient-to-r from-peach to-peach-dark text-white rounded-2xl py-3.5 text-[14px] font-bold transition-all duration-300 inline-flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(226,123,102,0.20)] hover:shadow-[0_10px_25px_rgba(226,123,102,0.30)] hover:-translate-y-[1px] active:translate-y-0 ${pet.locationUrl ? 'mb-3' : 'mb-6'}`}
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4">
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.11 11.9 19.79 19.79 0 0 1 1.04 3.26 2 2 0 0 1 3.05 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
           </svg>
           โทรหาเจ้าของ
         </a>
+
+        {pet.locationUrl && (
+          <a
+            href={pet.locationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full bg-neutral-100 text-neutral-700 rounded-2xl py-3.5 text-[14px] font-bold transition-all duration-300 inline-flex items-center justify-center gap-2 hover:bg-neutral-200 active:scale-[0.98] mb-6"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-blue-500">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            ดูพิกัดบ้าน (Google Maps)
+          </a>
+        )}
 
         {/* ── QR Code Section ────────────────────────────────────────────────── */}
         <div className="bg-cream-dark/40 rounded-2xl px-4 py-5 flex flex-col sm:flex-row items-center gap-6">

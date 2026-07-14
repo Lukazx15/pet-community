@@ -29,6 +29,7 @@ export const PetForm: React.FC<PetFormProps> = ({
   const [zone, setZone] = useState('');
   const [phone, setPhone] = useState('');
   const [description, setDescription] = useState('');
+  const [locationUrl, setLocationUrl] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -41,6 +42,7 @@ export const PetForm: React.FC<PetFormProps> = ({
     setZone('');
     setPhone('');
     setDescription('');
+    setLocationUrl('');
     imageUpload.reset();
   };
 
@@ -61,6 +63,7 @@ export const PetForm: React.FC<PetFormProps> = ({
       formData.append('zone', zone);
       formData.append('phone', phone);
       formData.append('description', description);
+      if (locationUrl) formData.append('locationUrl', locationUrl);
       if (imageUpload.selectedFile) formData.append('image', imageUpload.selectedFile);
 
       await PetsRepository.createPet(formData);
@@ -135,6 +138,10 @@ export const PetForm: React.FC<PetFormProps> = ({
 
             <FormField label="รายละเอียดเพิ่มเติม" htmlFor="description" className="md:col-span-2">
               <textarea id="description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="เช่น ปลอกคอสีแดง, ขี้กลัวคนแปลกหน้า..." className={`${INPUT_CLS} resize-y min-h-[90px]`} />
+            </FormField>
+
+            <FormField label="ลิงก์พิกัดบ้าน (Google Maps)" htmlFor="locationUrl" className="md:col-span-2">
+              <input type="url" id="locationUrl" value={locationUrl} onChange={(e) => setLocationUrl(e.target.value)} placeholder="เช่น https://goo.gl/maps/..." className={INPUT_CLS} />
             </FormField>
 
             <FormField label="อัปโหลดรูปภาพ" htmlFor="petImage" className="md:col-span-2">

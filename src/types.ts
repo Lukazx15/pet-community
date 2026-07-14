@@ -16,6 +16,7 @@ export interface Pet {
   phone: string;
   description?: string;
   imageUrl?: string;
+  locationUrl?: string;
   userId?: string;
 }
 

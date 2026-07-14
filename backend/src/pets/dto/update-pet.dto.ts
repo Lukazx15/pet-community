@@ -3,6 +3,7 @@ import {
   IsOptional,
   MaxLength,
   Matches,
+  IsUrl,
 } from 'class-validator';
 
 export class UpdatePetDto {
@@ -33,4 +34,9 @@ export class UpdatePetDto {
   @IsString()
   @MaxLength(500)
   description?: string;
+
+  @IsOptional()
+  @IsUrl({}, { message: 'ลิงก์ Google Maps ไม่ถูกต้อง' })
+  @MaxLength(500)
+  locationUrl?: string;
 }
