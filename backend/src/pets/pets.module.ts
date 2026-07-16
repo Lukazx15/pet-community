@@ -6,9 +6,10 @@ import { IPetsRepository } from './interfaces/pets.repository.interface';
 import { PrismaPetsRepository } from './infrastructure/prisma-pets.repository';
 import { IStorageService } from './interfaces/storage.service.interface';
 import { SupabaseStorageService } from './infrastructure/supabase-storage.service';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, AuthModule],
   controllers: [PetsController],
   providers: [
     PetsService,

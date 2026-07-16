@@ -7,6 +7,7 @@ import { PetDetail } from './components/PetDetail';
 import { AuthModal } from './components/AuthModal';
 import { EditPetModal } from './components/EditPetModal';
 import { ResetPasswordModal } from './components/ResetPasswordModal';
+import { VerifyEmailPage } from './components/VerifyEmailPage';
 import { BottomTabBar } from './components/BottomTabBar';
 import { Toast } from './components/Toast';
 import { usePets } from './hooks/usePets';
@@ -65,6 +66,16 @@ export default function App() {
     window.addEventListener('auth_session_expired', handleSessionExpired);
     return () => window.removeEventListener('auth_session_expired', handleSessionExpired);
   }, [navigate]);
+
+  // Open auth modal when navigated with state (e.g. after email verification)
+  useEffect(() => {
+    const openAuth = (location.state as { openAuth?: AuthTab } | null)?.openAuth;
+    if (openAuth) {
+      setAuthTab(openAuth);
+      setIsAuthOpen(true);
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   // Handle responsive column count for perfectly centered masonry
   useEffect(() => {
@@ -290,6 +301,8 @@ export default function App() {
               </main>
             </div>
           } />
+
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
 
           <Route path="/pets/new" element={
             <div className="max-w-[1400px] mx-auto px-4 md:px-8 pt-8 pb-24 sm:pb-8 animate-fade-slide">

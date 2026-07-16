@@ -5,6 +5,7 @@ export interface User {
   username: string;
   displayName: string;
   role: 'user' | 'admin';
+  email?: string | null;
 }
 
 export interface Pet {
@@ -23,6 +24,16 @@ export interface Pet {
 export interface AuthResponse {
   access_token: string;
   user: User;
+}
+
+export interface RegisterPendingResponse {
+  message: string;
+  email: string;
+  requiresVerification: true;
+}
+
+export interface MessageResponse {
+  message: string;
 }
 
 // ─── UI Types ────────────────────────────────────────────────────────────────

@@ -1,7 +1,12 @@
-import { AuthResponse, apiCall } from '../../utils/api';
+import {
+  AuthResponse,
+  RegisterPendingResponse,
+  MessageResponse,
+} from '../../types';
+import { apiCall } from '../../utils/api';
 
 export class AuthRepository {
-  static async login(body: any) {
+  static async login(body: { username: string; password: string }) {
     return apiCall<AuthResponse>('/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -9,16 +14,37 @@ export class AuthRepository {
     });
   }
 
-  static async register(body: any) {
-    return apiCall<AuthResponse>('/auth/register', {
+  static async register(body: {
+    username: string;
+    email: string;
+    password: string;
+    displayName: string;
+  }) {
+    return apiCall<RegisterPendingResponse>('/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
   }
 
-  static async resetPassword(body: any) {
-    return apiCall<{ message: string }>('/auth/reset-password', {
+  static async verifyEmail(token: string) {
+    return apiCall<MessageResponse>('/auth/verify-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+  }
+
+  static async resendVerification(email: string) {
+    return apiCall<MessageResponse>('/auth/resend-verification', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+  }
+
+  static async resetPassword(body: { username: string; newPassword: string }) {
+    return apiCall<MessageResponse>('/auth/reset-password', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

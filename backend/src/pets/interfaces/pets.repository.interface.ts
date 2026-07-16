@@ -20,6 +20,7 @@ export interface IPetsRepository {
     phone: string;
     description: string;
     imageUrl: string | null;
+    locationUrl?: string | null;
     userId: string;
   }): Promise<Pet>;
   update(id: string, data: Partial<Pet>): Promise<Pet>;

@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { IPetsRepository, FindAllQuery } from '../interfaces/pets.repository.interface';
+import {
+  IPetsRepository,
+  FindAllQuery,
+} from '../interfaces/pets.repository.interface';
 import { Pet } from '@prisma/client';
 
 @Injectable()
@@ -59,6 +62,7 @@ export class PrismaPetsRepository implements IPetsRepository {
     phone: string;
     description: string;
     imageUrl: string | null;
+    locationUrl?: string | null;
     userId: string;
   }): Promise<Pet> {
     return this.prisma.pet.create({ data });

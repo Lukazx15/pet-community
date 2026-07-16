@@ -68,6 +68,7 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
 // ── Main component ────────────────────────────────────────────────────────────
 
 const INPUT_CLS = 'px-4 py-3 rounded-2xl border border-[#EFEFEF] bg-white text-[14px] text-[#111] w-full input-focus-ring placeholder-[#767676]/70 shadow-xs';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
@@ -85,15 +86,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   // Register state
   const [regDisplayName, setRegDisplayName] = useState('');
+  const [regEmail, setRegEmail] = useState('');
   const [regUsername, setRegUsername] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [regError, setRegError] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [pendingMessage, setPendingMessage] = useState('');
+  const [isResending, setIsResending] = useState(false);
+  const [resendInfo, setResendInfo] = useState('');
 
   const switchTab = (tab: AuthTab) => {
     setActiveTab(tab);
     setShowPassword(false);
+    setLoginError('');
+    setRegError('');
+    setResendInfo('');
   };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -115,10 +124,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setRegError('');
+    setResendInfo('');
 
     const usernameTrimmed = regUsername.trim();
+    const emailTrimmed = regEmail.trim().toLowerCase();
     if (usernameTrimmed.length < 3) {
       setRegError('ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร');
+      return;
+    }
+    if (!EMAIL_RE.test(emailTrimmed)) {
+      setRegError('กรุณากรอกอีเมลให้ถูกต้อง');
       return;
     }
     if (regPassword.length <= 8) {
@@ -134,16 +149,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const data = await AuthRepository.register({
         username: usernameTrimmed,
+        email: emailTrimmed,
         password: regPassword,
         displayName: regDisplayName,
       });
-      saveAuth(data);
-      onSuccess(data);
-      onClose();
+      setPendingEmail(data.email);
+      setPendingMessage(data.message);
     } catch (err) {
       setRegError(getErrorMessage(err) || 'เกิดข้อผิดพลาดในการสมัครสมาชิก');
     } finally {
       setIsRegistering(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (!pendingEmail) return;
+    setIsResending(true);
+    setResendInfo('');
+    try {
+      const res = await AuthRepository.resendVerification(pendingEmail);
+      setResendInfo(res.message);
+    } catch (err) {
+      setResendInfo(getErrorMessage(err) || 'ส่งอีเมลยืนยันไม่สำเร็จ');
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -165,149 +194,201 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           ✕
         </button>
 
-        {/* Tab switcher */}
-        <div className="flex gap-1 bg-[#F7F7F7] border border-[#EFEFEF] rounded-full p-1 mb-6 shadow-xs">
-          {(['login', 'register'] as const).map((tab) => (
+        {pendingEmail ? (
+          <div className="space-y-4 pt-2">
+            <h2 className="text-[20px] font-bold text-neutral-800 mb-2 text-center tracking-tight">
+              ตรวจสอบอีเมลของคุณ
+            </h2>
+            <p className="text-[14px] text-[#767676] text-center leading-relaxed">
+              {pendingMessage}
+            </p>
+            <p className="text-[14px] text-[#111] text-center font-semibold break-all">
+              {pendingEmail}
+            </p>
+            {resendInfo && (
+              <p className="text-[13px] text-center text-[#767676]">{resendInfo}</p>
+            )}
             <button
-              key={tab}
-              onClick={() => switchTab(tab)}
-              className={`flex-1 py-2.5 rounded-full text-[13.5px] font-bold cursor-pointer transition-all duration-300 ${
-                activeTab === tab
-                  ? 'bg-white text-[#111] shadow-xs border border-[#EFEFEF]'
-                  : 'bg-transparent text-neutral-500 hover:text-neutral-700'
-              }`}
+              type="button"
+              onClick={handleResend}
+              disabled={isResending}
+              className="w-full py-3 rounded-full border border-[#EFEFEF] bg-[#F7F7F7] text-[14px] font-semibold text-[#111] cursor-pointer hover:bg-[#EFEFEF] disabled:opacity-50"
             >
-              {tab === 'login' ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก'}
+              {isResending ? 'กำลังส่งอีกครั้ง...' : 'ส่งอีเมลยืนยันอีกครั้ง'}
             </button>
-          ))}
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                setPendingEmail('');
+                setPendingMessage('');
+                setResendInfo('');
+                switchTab('login');
+              }}
+              className="w-full py-3.5 rounded-full bg-[#E60023] text-white text-[14px] font-bold cursor-pointer hover:bg-[#AD081B]"
+            >
+              ไปหน้าเข้าสู่ระบบ
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Tab switcher */}
+            <div className="flex gap-1 bg-[#F7F7F7] border border-[#EFEFEF] rounded-full p-1 mb-6 shadow-xs">
+              {(['login', 'register'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => switchTab(tab)}
+                  className={`flex-1 py-2.5 rounded-full text-[13.5px] font-bold cursor-pointer transition-all duration-300 ${
+                    activeTab === tab
+                      ? 'bg-white text-[#111] shadow-xs border border-[#EFEFEF]'
+                      : 'bg-transparent text-neutral-500 hover:text-neutral-700'
+                  }`}
+                >
+                  {tab === 'login' ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก'}
+                </button>
+              ))}
+            </div>
 
-        {/* ── Login form ───────────────────────────────────────────────── */}
-        {activeTab === 'login' && (
-          <form onSubmit={handleLoginSubmit} className="space-y-4">
-            <h2 className="text-[20px] font-bold text-neutral-800 mb-5 text-center tracking-tight">ยินดีต้อนรับกลับ!</h2>
+            {/* ── Login form ───────────────────────────────────────────────── */}
+            {activeTab === 'login' && (
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <h2 className="text-[20px] font-bold text-neutral-800 mb-5 text-center tracking-tight">ยินดีต้อนรับกลับ!</h2>
 
-            <FormField label="ชื่อผู้ใช้" htmlFor="loginUsername">
-              <input
-                type="text"
-                id="loginUsername"
-                placeholder="ชื่อผู้ใช้ของคุณ"
-                value={loginUsername}
-                onChange={(e) => setLoginUsername(e.target.value)}
-                required
-                className={INPUT_CLS}
-              />
-            </FormField>
+                <FormField label="ชื่อผู้ใช้" htmlFor="loginUsername">
+                  <input
+                    type="text"
+                    id="loginUsername"
+                    placeholder="ชื่อผู้ใช้ของคุณ"
+                    value={loginUsername}
+                    onChange={(e) => setLoginUsername(e.target.value)}
+                    required
+                    className={INPUT_CLS}
+                  />
+                </FormField>
 
-            <FormField label="รหัสผ่าน" htmlFor="loginPassword">
-              <PasswordInput
-                id="loginPassword"
-                value={loginPassword}
-                onChange={setLoginPassword}
-                show={showPassword}
-                onToggle={() => setShowPassword((v) => !v)}
-                required
-              />
-            </FormField>
+                <FormField label="รหัสผ่าน" htmlFor="loginPassword">
+                  <PasswordInput
+                    id="loginPassword"
+                    value={loginPassword}
+                    onChange={setLoginPassword}
+                    show={showPassword}
+                    onToggle={() => setShowPassword((v) => !v)}
+                    required
+                  />
+                </FormField>
 
-            {loginError && <ErrorAlert message={loginError} />}
+                {loginError && <ErrorAlert message={loginError} />}
 
-            <SubmitButton
-              isLoading={isLoggingIn}
-              loadingLabel="กำลังเข้าสู่ระบบ..."
-              label="เข้าสู่ระบบ"
-              className="py-3.5 text-[14px]"
-            />
+                <SubmitButton
+                  isLoading={isLoggingIn}
+                  loadingLabel="กำลังเข้าสู่ระบบ..."
+                  label="เข้าสู่ระบบ"
+                  className="py-3.5 text-[14px]"
+                />
 
-            <p className="text-center text-[13px] text-neutral-400 mt-2">
-              ยังไม่มีบัญชี?{' '}
-              <a
-                href="#"
-                onClick={(e) => { e.preventDefault(); switchTab('register'); setLoginError(''); }}
-                className="text-[#E60023] font-bold hover:underline"
-              >
-                สมัครสมาชิก
-              </a>
-            </p>
-          </form>
-        )}
+                <p className="text-center text-[13px] text-neutral-400 mt-2">
+                  ยังไม่มีบัญชี?{' '}
+                  <a
+                    href="#"
+                    onClick={(e) => { e.preventDefault(); switchTab('register'); }}
+                    className="text-[#E60023] font-bold hover:underline"
+                  >
+                    สมัครสมาชิก
+                  </a>
+                </p>
+              </form>
+            )}
 
-        {/* ── Register form ─────────────────────────────────────────────── */}
-        {activeTab === 'register' && (
-          <form onSubmit={handleRegisterSubmit} className="space-y-4">
-            <h2 className="text-[20px] font-bold text-neutral-800 mb-5 text-center tracking-tight">สร้างบัญชีใหม่</h2>
+            {/* ── Register form ─────────────────────────────────────────────── */}
+            {activeTab === 'register' && (
+              <form onSubmit={handleRegisterSubmit} className="space-y-4">
+                <h2 className="text-[20px] font-bold text-neutral-800 mb-5 text-center tracking-tight">สร้างบัญชีใหม่</h2>
 
-            <FormField label="ชื่อที่แสดง" htmlFor="regDisplayName">
-              <input
-                type="text"
-                id="regDisplayName"
-                placeholder="ชื่อของคุณ"
-                value={regDisplayName}
-                onChange={(e) => setRegDisplayName(e.target.value)}
-                required
-                maxLength={20}
-                className={INPUT_CLS}
-              />
-            </FormField>
+                <FormField label="ชื่อที่แสดง" htmlFor="regDisplayName">
+                  <input
+                    type="text"
+                    id="regDisplayName"
+                    placeholder="ชื่อของคุณ"
+                    value={regDisplayName}
+                    onChange={(e) => setRegDisplayName(e.target.value)}
+                    required
+                    maxLength={20}
+                    className={INPUT_CLS}
+                  />
+                </FormField>
 
-            <FormField label="ชื่อผู้ใช้" htmlFor="regUsername">
-              <input
-                type="text"
-                id="regUsername"
-                placeholder="ชื่อผู้ใช้สำหรับเข้าสู่ระบบ (3–20 ตัวอักษร)"
-                value={regUsername}
-                onChange={(e) => setRegUsername(e.target.value)}
-                required
-                minLength={3}
-                maxLength={20}
-                className={INPUT_CLS}
-              />
-            </FormField>
+                <FormField label="อีเมล" htmlFor="regEmail">
+                  <input
+                    type="email"
+                    id="regEmail"
+                    placeholder="you@example.com"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    required
+                    maxLength={255}
+                    className={INPUT_CLS}
+                  />
+                </FormField>
 
-            <FormField label="รหัสผ่าน (มากกว่า 8 ตัวอักษร)" htmlFor="regPassword">
-              <PasswordInput
-                id="regPassword"
-                value={regPassword}
-                onChange={setRegPassword}
-                show={showPassword}
-                onToggle={() => setShowPassword((v) => !v)}
-                required
-                minLength={9}
-              />
-            </FormField>
+                <FormField label="ชื่อผู้ใช้" htmlFor="regUsername">
+                  <input
+                    type="text"
+                    id="regUsername"
+                    placeholder="ชื่อผู้ใช้สำหรับเข้าสู่ระบบ (3–20 ตัวอักษร)"
+                    value={regUsername}
+                    onChange={(e) => setRegUsername(e.target.value)}
+                    required
+                    minLength={3}
+                    maxLength={20}
+                    className={INPUT_CLS}
+                  />
+                </FormField>
 
-            <FormField label="ยืนยันรหัสผ่าน" htmlFor="regConfirmPassword">
-              <PasswordInput
-                id="regConfirmPassword"
-                value={regConfirmPassword}
-                onChange={setRegConfirmPassword}
-                show={showPassword}
-                onToggle={() => setShowPassword((v) => !v)}
-                required
-                minLength={9}
-              />
-            </FormField>
+                <FormField label="รหัสผ่าน (มากกว่า 8 ตัวอักษร)" htmlFor="regPassword">
+                  <PasswordInput
+                    id="regPassword"
+                    value={regPassword}
+                    onChange={setRegPassword}
+                    show={showPassword}
+                    onToggle={() => setShowPassword((v) => !v)}
+                    required
+                    minLength={9}
+                  />
+                </FormField>
 
-            {regError && <ErrorAlert message={regError} />}
+                <FormField label="ยืนยันรหัสผ่าน" htmlFor="regConfirmPassword">
+                  <PasswordInput
+                    id="regConfirmPassword"
+                    value={regConfirmPassword}
+                    onChange={setRegConfirmPassword}
+                    show={showPassword}
+                    onToggle={() => setShowPassword((v) => !v)}
+                    required
+                    minLength={9}
+                  />
+                </FormField>
 
-            <SubmitButton
-              isLoading={isRegistering}
-              loadingLabel="กำลังสร้างบัญชี..."
-              label="สร้างบัญชี"
-              className="py-3.5 text-[14px]"
-            />
+                {regError && <ErrorAlert message={regError} />}
 
-            <p className="text-center text-[13px] text-neutral-400 mt-2">
-              มีบัญชีอยู่แล้ว?{' '}
-              <a
-                href="#"
-                onClick={(e) => { e.preventDefault(); switchTab('login'); setRegError(''); }}
-                className="text-[#E60023] font-bold hover:underline"
-              >
-                เข้าสู่ระบบ
-              </a>
-            </p>
-          </form>
+                <SubmitButton
+                  isLoading={isRegistering}
+                  loadingLabel="กำลังสร้างบัญชี..."
+                  label="สร้างบัญชี"
+                  className="py-3.5 text-[14px]"
+                />
+
+                <p className="text-center text-[13px] text-neutral-400 mt-2">
+                  มีบัญชีอยู่แล้ว?{' '}
+                  <a
+                    href="#"
+                    onClick={(e) => { e.preventDefault(); switchTab('login'); }}
+                    className="text-[#E60023] font-bold hover:underline"
+                  >
+                    เข้าสู่ระบบ
+                  </a>
+                </p>
+              </form>
+            )}
+          </>
         )}
       </div>
     </div>

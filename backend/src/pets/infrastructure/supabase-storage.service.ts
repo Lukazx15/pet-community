@@ -47,4 +47,18 @@ export class SupabaseStorageService implements IStorageService {
 
     return data.publicUrl;
   }
+
+  async deleteImage(filePath: string): Promise<void> {
+    const { error } = await this.supabase.storage
+      .from('pet-images')
+      .remove([filePath]);
+
+    if (error) {
+      throw new BadRequestException(`Image delete failed: ${error.message}`);
+    }
+  }
+
+  async removeBucket(): Promise<void> {
+    // Intentionally unsupported for the shared pet-images bucket.
+  }
 }

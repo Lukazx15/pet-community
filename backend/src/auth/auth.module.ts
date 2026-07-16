@@ -24,13 +24,13 @@ import { PrismaUsersRepository } from './infrastructure/prisma-users.repository'
   ],
   controllers: [AuthController],
   providers: [
-    AuthService, 
+    AuthService,
     JwtStrategy,
     {
       provide: IUsersRepository,
       useClass: PrismaUsersRepository,
-    }
+    },
   ],
-  exports: [AuthService],
+  exports: [AuthService, IUsersRepository],
 })
 export class AuthModule {}
