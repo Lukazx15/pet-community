@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { saveAuth, getErrorMessage } from '../utils/api';
 import { AuthRepository } from '../infrastructure/repositories/AuthRepository';
 import { AuthResponse, AuthTab } from '../types';
@@ -11,6 +11,8 @@ interface AuthModalProps {
   onSuccess: (data: AuthResponse) => void;
   initialTab?: AuthTab;
 }
+
+const DISMISS_THRESHOLD = 120;
 
 // ── Icon helpers ──────────────────────────────────────────────────────────────
 
@@ -25,6 +27,13 @@ const EyeOffIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
     <line x1="1" y1="1" x2="23" y2="23" />
+  </svg>
+);
+
+const MailCheckIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7 text-[#E60023]">
+    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+    <polyline points="22,6 12,13 2,6" />
   </svg>
 );
 
@@ -52,7 +61,7 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
       onChange={(e) => onChange(e.target.value)}
       required={required}
       minLength={minLength}
-      className="px-4 py-3 pr-12 rounded-2xl border border-[#EFEFEF] bg-white text-[14px] text-[#111] w-full input-focus-ring placeholder-[#767676]/70 shadow-xs"
+      className="px-4 py-3 pr-12 rounded-2xl border border-[#EFEFEF] bg-[#FAFAFA] text-[14px] text-[#111] w-full input-focus-ring placeholder-[#767676]/70 shadow-xs focus:bg-white transition-colors"
     />
     <button
       type="button"
@@ -67,7 +76,7 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-const INPUT_CLS = 'px-4 py-3 rounded-2xl border border-[#EFEFEF] bg-white text-[14px] text-[#111] w-full input-focus-ring placeholder-[#767676]/70 shadow-xs';
+const INPUT_CLS = 'px-4 py-3 rounded-2xl border border-[#EFEFEF] bg-[#FAFAFA] text-[14px] text-[#111] w-full input-focus-ring placeholder-[#767676]/70 shadow-xs focus:bg-white transition-colors';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -97,6 +106,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [isResending, setIsResending] = useState(false);
   const [resendInfo, setResendInfo] = useState('');
 
+  // Drag-to-dismiss (mobile bottom sheet)
+  const [dragY, setDragY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isSnapping, setIsSnapping] = useState(false);
+  const [entryDone, setEntryDone] = useState(false);
+  const dragStartY = useRef<number | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
   const switchTab = (tab: AuthTab) => {
     setActiveTab(tab);
     setShowPassword(false);
@@ -104,6 +121,39 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setRegError('');
     setResendInfo('');
   };
+
+  const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    // Only enable drag on mobile sheet (handle is hidden on sm+)
+    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 640px)').matches) {
+      return;
+    }
+    dragStartY.current = e.clientY;
+    setIsDragging(true);
+    setIsSnapping(false);
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }, []);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent) => {
+    if (dragStartY.current === null) return;
+    const delta = Math.max(0, e.clientY - dragStartY.current);
+    setDragY(delta);
+  }, []);
+
+  const handlePointerUp = useCallback(() => {
+    if (dragStartY.current === null) return;
+    const offset = dragY;
+    dragStartY.current = null;
+    setIsDragging(false);
+
+    if (offset > DISMISS_THRESHOLD) {
+      onClose();
+      return;
+    }
+
+    setIsSnapping(true);
+    setDragY(0);
+    window.setTimeout(() => setIsSnapping(false), 300);
+  }, [dragY, onClose]);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -176,14 +226,42 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
+  const sheetClassName = [
+    'bg-white rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.12)] p-7 sm:p-8 w-full max-w-[420px] max-h-[90vh] overflow-y-auto relative border border-[#EFEFEF] modal-sheet',
+    entryDone ? 'entry-done' : 'animate-slide-up',
+    isDragging ? 'is-dragging' : '',
+    isSnapping ? 'is-snapping' : '',
+  ].filter(Boolean).join(' ');
+
   return (
     <div
       className="fixed inset-0 bg-neutral-900/30 backdrop-blur-md z-[500] flex items-center justify-center p-4 animate-fade-in modal-sheet-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      style={{
+        // Fade backdrop slightly as the sheet is dragged down
+        backgroundColor: dragY > 0
+          ? `rgba(23, 23, 23, ${Math.max(0.08, 0.3 - dragY / 800)})`
+          : undefined,
+      }}
     >
-      <div className="bg-white rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.12)] p-8 w-full max-w-[420px] max-h-[90vh] overflow-y-auto relative animate-slide-up border border-[#EFEFEF] modal-sheet">
+      <div
+        ref={sheetRef}
+        className={sheetClassName}
+        style={{ ['--drag-y' as string]: `${dragY}px` }}
+        onAnimationEnd={() => setEntryDone(true)}
+      >
         {/* Mobile drag handle */}
-        <div className="sm:hidden w-12 h-1.5 bg-neutral-300/60 rounded-full mx-auto mb-5 -mt-3.5" />
+        <div
+          className="sm:hidden flex flex-col items-center pt-1 pb-3 -mt-2 cursor-grab active:cursor-grabbing select-none"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          role="button"
+          aria-label="ลากลงเพื่อปิด"
+        >
+          <div className="w-12 h-1.5 bg-neutral-300/80 rounded-full" />
+        </div>
 
         {/* Close button */}
         <button
@@ -195,44 +273,66 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </button>
 
         {pendingEmail ? (
-          <div className="space-y-4 pt-2">
-            <h2 className="text-[20px] font-bold text-neutral-800 mb-2 text-center tracking-tight">
-              ตรวจสอบอีเมลของคุณ
-            </h2>
-            <p className="text-[14px] text-[#767676] text-center leading-relaxed">
-              {pendingMessage}
-            </p>
-            <p className="text-[14px] text-[#111] text-center font-semibold break-all">
-              {pendingEmail}
-            </p>
+          <div className="space-y-5 pt-3 text-center">
+            <div className="mx-auto w-14 h-14 rounded-full bg-[#FFF0F3] border border-[#FFE0E6] flex items-center justify-center">
+              <MailCheckIcon />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-[20px] font-bold text-[#111] tracking-tight">
+                ตรวจสอบอีเมลของคุณ
+              </h2>
+              <p className="text-[13.5px] text-[#767676] leading-relaxed px-1">
+                {pendingMessage}
+              </p>
+              <p className="text-[14px] text-[#111] font-semibold break-all bg-[#F7F7F7] rounded-2xl px-4 py-2.5 border border-[#EFEFEF]">
+                {pendingEmail}
+              </p>
+            </div>
             {resendInfo && (
-              <p className="text-[13px] text-center text-[#767676]">{resendInfo}</p>
+              <p className="text-[13px] text-[#767676]">{resendInfo}</p>
             )}
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={isResending}
-              className="w-full py-3 rounded-full border border-[#EFEFEF] bg-[#F7F7F7] text-[14px] font-semibold text-[#111] cursor-pointer hover:bg-[#EFEFEF] disabled:opacity-50"
-            >
-              {isResending ? 'กำลังส่งอีกครั้ง...' : 'ส่งอีเมลยืนยันอีกครั้ง'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPendingEmail('');
-                setPendingMessage('');
-                setResendInfo('');
-                switchTab('login');
-              }}
-              className="w-full py-3.5 rounded-full bg-[#E60023] text-white text-[14px] font-bold cursor-pointer hover:bg-[#AD081B]"
-            >
-              ไปหน้าเข้าสู่ระบบ
-            </button>
+            <div className="space-y-2.5 pt-1">
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={isResending}
+                className="w-full py-3 rounded-full border border-[#EFEFEF] bg-[#F7F7F7] text-[14px] font-semibold text-[#111] cursor-pointer hover:bg-[#EFEFEF] disabled:opacity-50 transition-colors"
+              >
+                {isResending ? 'กำลังส่งอีกครั้ง...' : 'ส่งอีเมลยืนยันอีกครั้ง'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingEmail('');
+                  setPendingMessage('');
+                  setResendInfo('');
+                  switchTab('login');
+                }}
+                className="w-full py-3.5 rounded-full bg-[#E60023] text-white text-[14px] font-bold cursor-pointer hover:bg-[#AD081B] transition-colors"
+              >
+                ไปหน้าเข้าสู่ระบบ
+              </button>
+            </div>
           </div>
         ) : (
           <>
+            {/* Brand header */}
+            <div className="text-center mb-5 pt-1">
+              <div className="mx-auto mb-3 w-11 h-11 rounded-full bg-[#F7F7F7] border border-[#EFEFEF] flex items-center justify-center shadow-xs">
+                <img src="/Logo_pet.webp" alt="MINI HOUSE" className="w-6 h-6 object-cover rounded" />
+              </div>
+              <h2 className="text-[20px] font-bold text-[#111] tracking-tight">
+                {activeTab === 'login' ? 'ยินดีต้อนรับกลับ!' : 'สร้างบัญชีใหม่'}
+              </h2>
+              <p className="text-[13px] text-[#767676] mt-1">
+                {activeTab === 'login'
+                  ? 'เข้าสู่ระบบเพื่อจัดการสัตว์เลี้ยงของคุณ'
+                  : 'สมัครสมาชิกเพื่อลงทะเบียนสัตว์เลี้ยงในชุมชน'}
+              </p>
+            </div>
+
             {/* Tab switcher */}
-            <div className="flex gap-1 bg-[#F7F7F7] border border-[#EFEFEF] rounded-full p-1 mb-6 shadow-xs">
+            <div className="flex gap-1 bg-[#F7F7F7] border border-[#EFEFEF] rounded-full p-1 mb-5 shadow-xs">
               {(['login', 'register'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -250,9 +350,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {/* ── Login form ───────────────────────────────────────────────── */}
             {activeTab === 'login' && (
-              <form onSubmit={handleLoginSubmit} className="space-y-4">
-                <h2 className="text-[20px] font-bold text-neutral-800 mb-5 text-center tracking-tight">ยินดีต้อนรับกลับ!</h2>
-
+              <form onSubmit={handleLoginSubmit} className="space-y-3.5">
                 <FormField label="ชื่อผู้ใช้" htmlFor="loginUsername">
                   <input
                     type="text"
@@ -278,14 +376,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                 {loginError && <ErrorAlert message={loginError} />}
 
-                <SubmitButton
-                  isLoading={isLoggingIn}
-                  loadingLabel="กำลังเข้าสู่ระบบ..."
-                  label="เข้าสู่ระบบ"
-                  className="py-3.5 text-[14px]"
-                />
+                <div className="pt-1">
+                  <SubmitButton
+                    isLoading={isLoggingIn}
+                    loadingLabel="กำลังเข้าสู่ระบบ..."
+                    label="เข้าสู่ระบบ"
+                    className="py-3.5 text-[14px]"
+                  />
+                </div>
 
-                <p className="text-center text-[13px] text-neutral-400 mt-2">
+                <p className="text-center text-[13px] text-neutral-400 pt-1">
                   ยังไม่มีบัญชี?{' '}
                   <a
                     href="#"
@@ -300,9 +400,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {/* ── Register form ─────────────────────────────────────────────── */}
             {activeTab === 'register' && (
-              <form onSubmit={handleRegisterSubmit} className="space-y-4">
-                <h2 className="text-[20px] font-bold text-neutral-800 mb-5 text-center tracking-tight">สร้างบัญชีใหม่</h2>
-
+              <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
                 <FormField label="ชื่อที่แสดง" htmlFor="regDisplayName">
                   <input
                     type="text"
@@ -369,14 +467,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                 {regError && <ErrorAlert message={regError} />}
 
-                <SubmitButton
-                  isLoading={isRegistering}
-                  loadingLabel="กำลังสร้างบัญชี..."
-                  label="สร้างบัญชี"
-                  className="py-3.5 text-[14px]"
-                />
+                <div className="pt-1">
+                  <SubmitButton
+                    isLoading={isRegistering}
+                    loadingLabel="กำลังสร้างบัญชี..."
+                    label="สร้างบัญชี"
+                    className="py-3.5 text-[14px]"
+                  />
+                </div>
 
-                <p className="text-center text-[13px] text-neutral-400 mt-2">
+                <p className="text-center text-[13px] text-neutral-400 pt-1">
                   มีบัญชีอยู่แล้ว?{' '}
                   <a
                     href="#"

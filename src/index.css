@@ -285,7 +285,8 @@ body {
     left: 0 !important;
     right: 0 !important;
     top: auto !important;
-    transform: none !important;
+    /* --drag-y is set by AuthModal for drag-to-dismiss */
+    transform: translateY(var(--drag-y, 0px)) !important;
     border-bottom-left-radius: 0 !important;
     border-bottom-right-radius: 0 !important;
     border-top-left-radius: 24px !important;
@@ -294,6 +295,19 @@ body {
     margin: 0 !important;
     padding-bottom: env(safe-area-inset-bottom, 16px) !important;
     animation: slideUpSheet 0.4s cubic-bezier(0.16,1,0.3,1) both !important;
+    touch-action: none;
+    will-change: transform;
+  }
+  .modal-sheet.is-dragging {
+    animation: none !important;
+    transition: none !important;
+  }
+  .modal-sheet.is-snapping {
+    animation: none !important;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  .modal-sheet.entry-done {
+    animation: none !important;
   }
   .modal-sheet-overlay {
     align-items: flex-end !important;
@@ -303,7 +317,7 @@ body {
 
 @keyframes slideUpSheet {
   from { transform: translateY(100%); opacity: 0.5; }
-  to   { transform: translateY(0);    opacity: 1;   }
+  to   { transform: translateY(var(--drag-y, 0px)); opacity: 1; }
 }
 
 /* ─── Touch targets (min 44px) ───────────── */
